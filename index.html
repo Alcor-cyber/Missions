@@ -107,12 +107,13 @@ textarea{min-height:70px;resize:vertical}
 /* marker */
 .pin{position:relative;width:54px;height:66px}
 .pin .ring{position:absolute;left:0;top:0;width:54px;height:54px;border-radius:50%;border:3px solid #fff;border-right-color:transparent;transform:rotate(-30deg);opacity:.9}
-.pin .b{position:absolute;left:9px;top:7px;width:36px;height:36px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#1f2142;border:2px solid #fff;box-shadow:0 3px 8px #0008}
+.pin .b{position:absolute;left:9px;top:7px;width:36px;height:36px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--pink);border:2px solid #fff;box-shadow:0 3px 10px rgba(255,79,163,.55),0 3px 8px #0006}
 .pin .b svg{transform:rotate(45deg);width:20px;height:20px;margin:6px;color:#fff}
 .pin .hrt{position:absolute;right:4px;top:0;width:16px;height:16px;color:var(--pink)}
 .pin .d{position:absolute;left:50%;top:50px;transform:translateX(-50%);font:13px Anton,Impact,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap}
 .pin.done .b{background:var(--ok)}
-.pin.sent .b{background:var(--pink)}
+.pin.sent .b{background:#9b7bff}
+.pin .hrt{color:#fff}
 .me{width:44px;height:44px;border-radius:50%;background:#4fb3ff center/cover;border:3px solid #fff;box-shadow:0 0 0 7px #4fb3ff55,0 4px 10px #0008;display:grid;place-items:center;color:#fff;font:26px/1 system-ui,sans-serif;font-weight:700;animation:pulse 2s infinite}
 .me.f{background-color:var(--pink);box-shadow:0 0 0 7px #ff4fa355,0 4px 10px #0008}
 .me.pic{font-size:0}
@@ -293,7 +294,7 @@ body.navon.lost .recen{display:flex}
     <h3>MODE D'EMPLOI</h3>
     <p style="margin:0;font-size:14px;color:var(--dim)">1. Créez une mission, puis partagez le lien (SMS, WhatsApp…).<br>2. Votre partenaire l'ouvre : « Nouvelle quête » s'affiche sur sa carte.<br>3. Mission accomplie ? Il renvoie le lien de confirmation et vous êtes prévenu(e).<br><br>Sur iPhone : Safari → Partager → « Sur l'écran d'accueil » pour l'installer comme une app.</p>
   </div>
-  <p class="hint" style="text-align:center">Version 13</p>
+  <p class="hint" style="text-align:center">Version 14</p>
   <button class="btn wide" id="meReset" style="color:#ff8a8a">Tout effacer</button>
 </section>
 
@@ -380,7 +381,22 @@ function pinHtml(m){
 }
 function styleMe(){if(!meMk)return;const el=meMk.getElement(),g=me.g==='f'?'f':'m';
   el.className='me'+(g==='f'?' f':'')+(me.pic?' pic':'');el.style.backgroundImage=me.pic?`url("${me.pic}")`:'';el.innerHTML=me.pic?'':AVS[g]||AVS.m;}
-function drawPins(){styleMe();
+const ZONE=1; // km
+async function tryPass(m){
+  let p=null;try{p=await getFix(true)}catch(e){}
+  if(!p){toast('Position indisponible : autorisez la localisation pour valider.');return}
+  pos=p;if(meMk)meMk.setLngLat([p[1],p[0]]);const d=km(p,[m.la,m.lo]);
+  if(d>ZONE){sfx('fail');toast(`Hors zone : vous êtes à ${fmtD(d*1000)}. Approchez-vous à moins de 1 km.`);showQuest(m);return}
+  pass(m)}
+function circle(la,lo,r){const pts=[];for(let i=0;i<=64;i++){const a=i/64*2*Math.PI;pts.push([lo+r/(111.32*Math.cos(la*Math.PI/180))*Math.sin(a),la+r/110.54*Math.cos(a)])}return pts}
+function drawZones(){if(!map.isStyleLoaded())return;
+  const fc={type:'FeatureCollection',features:ms.filter(m=>m.la!=null&&!m.mine&&(m.s==='active'||m.s==='new')).map(m=>({type:'Feature',geometry:{type:'Polygon',coordinates:[circle(m.la,m.lo,ZONE)]}}))};
+  if(!map.getSource('zones')){map.addSource('zones',{type:'geojson',data:fc});
+    map.addLayer({id:'zone-fill',type:'fill',source:'zones',paint:{'fill-color':'#ff4fa3','fill-opacity':.12}},'place');
+    map.addLayer({id:'zone-line',type:'line',source:'zones',paint:{'line-color':'#ff4fa3','line-width':2.5,'line-dasharray':[2,1.5],'line-opacity':.9}},'place')}
+  else map.getSource('zones').setData(fc)}
+map.on('load',drawZones);
+function drawPins(){styleMe();drawZones();
   pins.forEach(p=>p.remove());
   pins=ms.filter(m=>m.la!=null&&m.s!=='refused'&&!(m.s==='done'&&m.mine)).map(m=>mk(pinHtml(m),[m.la,m.lo],()=>showQuest(m)).addTo(map));
 }
@@ -443,7 +459,8 @@ function showQuest(m,fresh){
     add('Accepter','pink',()=>{m.s='active';persist();showQuest(m);sfx('new')});
     add('Refuser','',()=>{m.s='refused';persist();closeQuest();fail(m)});
   }else if(m.s==='active'){
-    add('Mission accomplie','ok',()=>pass(m));
+    if(m.la!=null){const dk=pos?km(pos,[m.la,m.lo]):null;add(dk!=null&&dk>ZONE?'Hors zone · '+fmtD(dk*1000):'Mission accomplie',dk!=null&&dk>ZONE?'':'ok',()=>tryPass(m))}
+    else add('Mission accomplie','ok',()=>pass(m));
     if(m.la!=null)add('GPS','',()=>openNav(m));
     else add('Abandonner','',()=>{m.s='refused';persist();closeQuest();fail(m)});
   }else{A.style.display='none'}
@@ -611,7 +628,7 @@ function startTxt(r){const st=r.legs[0].steps,d0=st[0],nx=st[1];
   let t=back?'Faites demi-tour dès que possible':'';
   if(nx&&nx.maneuver.type!=='arrive')t+=(t?', puis ':'')+'dans '+sayD(d0.distance)+', '+stepTxt(nx).toLowerCase();
   return {t:t.charAt(0).toUpperCase()+t.slice(1),back};}
-const getFix=()=>new Promise((ok,ko)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),ko,{enableHighAccuracy:true,timeout:12000,maximumAge:15000}):ko());
+const getFix=(fresh)=>new Promise((ok,ko)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),ko,{enableHighAccuracy:true,timeout:12000,maximumAge:fresh?0:15000}):ko());
 async function openNav(m){
   closeQuest();NAV.m=m;NAV.prev=true;document.body.classList.add('prevon');
   $('#npT').textContent=m.t;$('#npP').textContent=m.p||'Lieu épinglé';
