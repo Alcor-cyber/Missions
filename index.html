@@ -43,8 +43,8 @@ button{cursor:pointer;border:0;background:none}
 .resp{display:flex;align-items:center;gap:6px;padding:7px 12px;font-weight:800;font-size:14px;border-radius:20px;background:rgba(36,38,78,.42);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.35)}
 .av{width:36px;height:36px;flex:none;display:grid;place-items:center;background:var(--pink);color:#14152b;font:22px Anton,Impact,sans-serif;background-size:cover;background-position:center;border:2px solid var(--pink2)}
 /* nav */
-.nav{position:fixed;left:14px;right:14px;bottom:var(--nb);z-index:600;display:grid;grid-template-columns:repeat(4,1fr);height:64px;border-radius:32px;padding:5px;max-width:480px;margin:0 auto;background:rgba(36,38,78,.42);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.35)}
-.nav .ind{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:27px;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 10px rgba(255,79,163,.25);transition:transform .45s var(--ease);pointer-events:none}
+.nav{position:fixed;left:14px;right:14px;bottom:var(--nb);z-index:600;display:grid;grid-template-columns:repeat(2,1fr);height:64px;border-radius:32px;padding:5px;max-width:300px;margin:0 auto;background:rgba(36,38,78,.42);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.35)}
+.nav .ind{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/2);border-radius:27px;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 10px rgba(255,79,163,.25);transition:transform .45s var(--ease);pointer-events:none}
 .nav button{z-index:1;font:13px Anton,Impact,sans-serif;letter-spacing:.04em;color:rgba(242,242,255,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;border-radius:27px;transition:color .25s,transform .2s}
 .nav button:active{transform:scale(.9)}
 .nav button svg{width:22px;height:22px}
@@ -195,6 +195,13 @@ body.navon.lost .recen{display:flex}
 .nprev .ext{display:block;text-align:center;margin-top:10px;font-size:13px;color:var(--dim)}
 .navar{width:96px;height:96px;pointer-events:none;z-index:1!important}
 .me{z-index:2}
+.shd{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+.shd h2{font-size:34px;flex:1;margin:0}.shd h2 em{font-style:normal;color:var(--pink)}
+.plus{width:52px;height:52px;flex:none;border-radius:26px;background:var(--pink);color:#14152b;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px rgba(255,79,163,.45);transition:transform .2s var(--ease)}
+.plus:active,.back:active{transform:scale(.9)}
+.plus svg{width:26px;height:26px}
+.back{width:44px;height:44px;flex:none;border-radius:22px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);transition:transform .2s var(--ease)}
+.back svg{width:22px;height:22px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(min-width:700px){.sheet>*{max-width:620px;margin-left:auto;margin-right:auto}}
 </style>
@@ -213,14 +220,14 @@ body.navon.lost .recen{display:flex}
 
 <!-- Missions list -->
 <section class="sheet" id="s-list">
-  <h2>Mes <em>missions</em></h2>
+  <div class="shd"><h2>Mes <em>missions</em></h2><button class="plus" id="addM" aria-label="Nouvelle mission"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
   <div class="seg"><button id="segIn" class="on">Mes quêtes</button><button id="segOut">Envoyées</button></div>
   <div id="list"></div>
 </section>
 
 <!-- New mission -->
 <section class="sheet" id="s-new">
-  <h2>Nouvelle <em>mission</em></h2>
+  <div class="shd"><button class="back" id="backNew" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Nouvelle <em>mission</em></h2></div>
   <form id="fNew" autocomplete="off">
     <div class="seg" id="forWho"><button type="button" data-w="p" class="on">Pour mon partenaire</button><button type="button" data-w="me">Pour moi</button></div>
     <div class="card">
@@ -257,7 +264,7 @@ body.navon.lost .recen{display:flex}
 
 <!-- Profile -->
 <section class="sheet" id="s-me">
-  <h2>Mon <em>profil</em></h2>
+  <div class="shd"><h2>Mon <em>profil</em></h2><button class="back" id="closeMe" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="card prof">
     <div class="av" id="meAv"></div>
     <div style="flex:1">
@@ -286,7 +293,7 @@ body.navon.lost .recen{display:flex}
     <h3>MODE D'EMPLOI</h3>
     <p style="margin:0;font-size:14px;color:var(--dim)">1. Créez une mission, puis partagez le lien (SMS, WhatsApp…).<br>2. Votre partenaire l'ouvre : « Nouvelle quête » s'affiche sur sa carte.<br>3. Mission accomplie ? Il renvoie le lien de confirmation et vous êtes prévenu(e).<br><br>Sur iPhone : Safari → Partager → « Sur l'écran d'accueil » pour l'installer comme une app.</p>
   </div>
-  <p class="hint" style="text-align:center">Version 12</p>
+  <p class="hint" style="text-align:center">Version 13</p>
   <button class="btn wide" id="meReset" style="color:#ff8a8a">Tout effacer</button>
 </section>
 
@@ -318,8 +325,6 @@ body.navon.lost .recen{display:flex}
 <nav class="nav"><div class="ind" id="ind"></div>
   <button data-t="map" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Carte</button>
   <button data-t="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Missions<span class="badge" id="bdg" hidden></span></button>
-  <button data-t="new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Créer</button>
-  <button data-t="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
 </nav>
 
 <script src="vendor/maplibre-gl.js"></script>
@@ -404,14 +409,15 @@ const fmtDue=x=>{if(!x)return'';const d=new Date(x);return isNaN(d)?'':d.toLocal
 
 /* ---------- tabs ---------- */
 let tab='map';
-const TABS=['map','list','new','me'];
-function go(t){tab=t;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#ind').style.transform=`translateX(${TABS.indexOf(t)*100}%)`;
+const TABS=['map','list','list','map'];
+function go(t){tab=t;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t||(t==='new'&&b.dataset.t==='list')));$('#ind').style.opacity=t==='me'?0:1;$('#ind').style.transform=`translateX(${TABS.indexOf(t)*100}%)`;
   document.querySelectorAll('.sheet').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));
   if(t==='new')setTimeout(()=>mini.resize(),50);
   if(t==='map')setTimeout(()=>map.resize(),50);
   closeQuest();}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 $('#topAv').onclick=()=>go('me');
+$('#addM').onclick=()=>go('new');$('#backNew').onclick=()=>go('list');$('#closeMe').onclick=()=>go('map');
 
 /* ---------- quest popup ---------- */
 let cur=null;
@@ -485,7 +491,7 @@ function render(){
   $('#list').innerHTML=L2.length?L2.map(m=>{const c=CAT[m.c]||CATS[0];
     const st=m.s==='done'?'<span class="tag ok">Accomplie</span>':m.s==='refused'?'<span class="tag g">Refusée</span>':m.mine?'<span class="tag g">En attente</span>':m.s==='new'?'<span class="tag">Nouvelle</span>':'<span class="tag">En cours</span>';
     return `<button class="q ${m.s==='done'?'done':''}" data-id="${esc(m.id)}"><div class="ic">${c[2]}</div><div style="flex:1"><h4>${esc(m.t)}</h4><p>${st}${esc(m.mine?(m.doneBy?'par '+m.doneBy:''):(m.self?'perso':'de '+(m.f||'?')))}${m.x?' · avant '+esc(fmtDue(m.x)):''}</p>${m.d?`<p>${esc(m.d)}</p>`:''}</div></button>`}).join('')
-    :`<div class="empty"><div class="big">${seg==='in'?'Aucune quête':'Rien d’envoyé'}</div>${seg==='in'?'Quand votre partenaire vous enverra une mission, elle apparaîtra ici et sur la carte.':'Créez une mission et envoyez le lien à votre partenaire.'}</div>`;
+    :`<div class="empty"><div class="big">${seg==='in'?'Aucune quête':'Rien d’envoyé'}</div>${seg==='in'?'Touchez + pour vous créer une mission, ou attendez celles de votre partenaire.':'Touchez + pour créer une mission et l’envoyer à votre partenaire.'}</div>`;
   drawPins();
 }
 $('#list').onclick=e=>{const b=e.target.closest('.q');if(!b)return;const m=ms.find(x=>x.id===b.dataset.id);if(m&&m.s!=='refused')showQuest(m)};
@@ -688,7 +694,7 @@ $('#bdgBtn').onclick=async()=>{try{if(window.Notification&&Notification.permissi
 badgeUI();
 const opened=!!location.hash;render();handleHash();locate(opened?false:'jump');
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tab==='map'&&!cur&&!NAV.on&&!NAV.prev)locate(true)});
-if(!me.name)setTimeout(()=>{if(!location.hash&&tab==='map'&&!cur)toast('Bienvenue ! Choisissez votre pseudo dans Profil.')},800);
+if(!me.name)setTimeout(()=>{if(!location.hash&&tab==='map'&&!cur)toast('Bienvenue ! Touchez le carré en haut à droite pour choisir votre pseudo.')},800);
 if('serviceWorker' in navigator){
   const had=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
