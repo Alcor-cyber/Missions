@@ -320,7 +320,7 @@ body.navon.lost .recen{display:flex}
     <h3>MODE D'EMPLOI</h3>
     <p style="margin:0;font-size:14px;color:var(--dim)">1. Créez une mission, puis partagez le lien (SMS, WhatsApp…).<br>2. Votre partenaire l'ouvre : « Nouvelle quête » s'affiche sur sa carte.<br>3. Mission accomplie ? Il renvoie le lien de confirmation et vous êtes prévenu(e).<br><br>Sur iPhone : Safari → Partager → « Sur l'écran d'accueil » pour l'installer comme une app.</p>
   </div>
-  <p class="hint" style="text-align:center">Version 18</p>
+  <p class="hint" style="text-align:center">Version 19</p>
   <button class="btn wide" id="meReset" style="color:#ff8a8a">Tout effacer</button>
 </section>
 
@@ -717,15 +717,27 @@ const SCN=[
  {s:'Au carrefour',tok:['gauche']},{s:'Au carrefour',tok:['droite']},{s:'Vous êtes à contresens',tok:['demitour']},
  {s:'Vous avez raté le virage',tok:['nouvel','dans50','droite']},{s:'Vous avez raté le virage',tok:['nouvel','demitour']},{s:'Dernière ligne droite',tok:['dans100','toutdroit']},{s:'Arrivée',tok:['arrive']}];
 const TXT=Object.fromEntries(CLIPS);
-let lastScn=-1;
-function scenario(){const mine=useMine(),ok=SCN.map((x,i)=>i).filter(i=>!mine||SCN[i].tok.every(k=>VDB.blobs[k]));
-  const pool=(ok.length?ok:SCN.map((x,i)=>i)).filter(i=>i!==lastScn);const i=pool[Math.floor(Math.random()*pool.length)]??0;lastScn=i;const sc=SCN[i];
-  const txt=sc.tok.map((k,j)=>j?TXT[k].charAt(0).toLowerCase()+TXT[k].slice(1):TXT[k]).join(', ');
+let scnBag=[],lastTxt='';
+const ACTS=[['droite','Tourner à droite'],['gauche','Tourner à gauche'],['ldroite','Bifurcation'],['lgauche','Bifurcation'],['toutdroit','Ligne droite'],['rp1','Rond-point'],['rp2','Rond-point'],['rp3','Rond-point'],['rp4','Rond-point']];
+const DIST=['dans50','dans100','dans200','dans300','dans500','dans1k'];
+function allScn(){const L=[];
+  ACTS.forEach(([a,n])=>{L.push({s:n,tok:[a]});DIST.forEach(d=>L.push({s:n,tok:[d,a]}))});
+  DIST.forEach(d=>ACTS.forEach(([a])=>L.push({s:'Départ',tok:['depart',d,a]})));
+  DIST.forEach(d=>ACTS.forEach(([a,n])=>L.push({s:'Virage raté',tok:['nouvel',d,a]})));
+  L.push({s:'Contresens',tok:['demitour']},{s:'Virage raté',tok:['nouvel','demitour']},{s:'Arrivée',tok:['arrive']},{s:'Départ',tok:['depart']});
+  return L}
+const tTxt=tok=>tok.map((k,j)=>j?TXT[k].charAt(0).toLowerCase()+TXT[k].slice(1):TXT[k]).join(', ');
+function scenario(){const mine=useMine();let pool=allScn(),ok=mine?pool.filter(x=>x.tok.every(k=>VDB.blobs[k])):pool;
+  if(!ok.length)ok=pool;
+  scnBag=scnBag.filter(x=>ok.includes(x)||ok.some(o=>tTxt(o.tok)===tTxt(x.tok)));
+  if(!scnBag.length){scnBag=ok.slice();for(let i=scnBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[scnBag[i],scnBag[j]]=[scnBag[j],scnBag[i]]}}
+  let sc=scnBag.pop();if(tTxt(sc.tok)===lastTxt&&scnBag.length){scnBag.unshift(sc);sc=scnBag.pop()}
+  const txt=tTxt(sc.tok);lastTxt=txt;
   say(sc.tok,txt,true);
   const all=(c,f)=>document.querySelectorAll(c).forEach(f);all('.scnBox',e=>e.hidden=false);all('.scnT',e=>e.textContent=sc.s);all('.scnX',e=>e.textContent='« '+txt+' »');
   const ic=stepIcon({maneuver:sc.tok.includes('arrive')?{type:'arrive'}:sc.tok.some(k=>/^rp/.test(k))?{type:'roundabout'}:{modifier:{droite:'right',gauche:'left',ldroite:'slight right',lgauche:'slight left',demitour:'uturn'}[sc.tok[sc.tok.length-1]]||'straight'}});
   all('.scnI',e=>e.innerHTML=ic);
-  if(mine&&!ok.length)toast('Enregistrez d’abord quelques phrases : la voix de synthèse prend le relais.')}
+  if(mine&&!pool.some(x=>x.tok.every(k=>VDB.blobs[k])))toast('Enregistrez d’abord quelques phrases : la voix de synthèse prend le relais.')}
 document.querySelectorAll('.scnBtn').forEach(b=>b.onclick=()=>{try{ctx()}catch(e){}scenario()});
 vLoad();
 function startTxt(r){const st=r.legs[0].steps,d0=st[0],nx=st[1];
