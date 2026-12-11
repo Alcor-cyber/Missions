@@ -279,6 +279,11 @@ body.navon.lost .recen{display:flex}
     <div class="row"><label class="btn sm" style="flex:1">Choisir une photo<input type="file" id="mePic" accept="image/*" hidden></label><button class="btn sm" id="meNoPic">Retirer</button></div>
   </div>
   <div class="card">
+    <h3>PASTILLE SUR L'ICÔNE</h3>
+    <button class="btn wide sm" id="bdgBtn" type="button">Activer la pastille</button>
+    <p class="hint" id="bdgHint"></p>
+  </div>
+  <div class="card">
     <h3>STATISTIQUES</h3>
     <div class="stats"><div><b id="stDone">0</b><span>accomplies</span></div><div><b id="stSent">0</b><span>envoyées</span></div><div><b id="stResp">0</b><span>respect</span></div></div>
   </div>
@@ -286,7 +291,7 @@ body.navon.lost .recen{display:flex}
     <h3>MODE D'EMPLOI</h3>
     <p style="margin:0;font-size:14px;color:var(--dim)">1. Créez une mission, puis partagez le lien (SMS, WhatsApp…).<br>2. Votre partenaire l'ouvre : « Nouvelle quête » s'affiche sur sa carte.<br>3. Mission accomplie ? Il renvoie le lien de confirmation et vous êtes prévenu(e).<br><br>Sur iPhone : Safari → Partager → « Sur l'écran d'accueil » pour l'installer comme une app.</p>
   </div>
-  <p class="hint" style="text-align:center">Version 10</p>
+  <p class="hint" style="text-align:center">Version 11</p>
   <button class="btn wide" id="meReset" style="color:#ff8a8a">Tout effacer</button>
 </section>
 
@@ -468,13 +473,17 @@ function fail(m){
 /* ---------- list ---------- */
 let seg='in';
 $('#segIn').onclick=()=>{seg='in';render()};$('#segOut').onclick=()=>{seg='out';render()};
+function appBadge(n){try{if(!navigator.setAppBadge)return;n?navigator.setAppBadge(n).catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}catch(e){}}
+function badgeUI(){const b=$('#bdgBtn');if(!b)return;const ok=window.Notification&&Notification.permission==='granted';
+  b.textContent=ok?'Pastille activée':'Activer la pastille';b.disabled=ok;
+  $('#bdgHint').textContent=!navigator.setAppBadge?'Disponible une fois l’app ajoutée à l’écran d’accueil (iOS 16.4 ou plus).':ok?'Le nombre de missions à faire s’affiche sur l’icône.':'Affiche le nombre de missions à faire sur l’icône de l’app. iOS demande l’autorisation des notifications.'}
 function render(){
   setAv($('#topAv'),me.name,me.pic);setAv($('#meAv'),me.name,me.pic);
   $('#respV').textContent=me.resp||0;$('#stResp').textContent=me.resp||0;
   $('#stDone').textContent=ms.filter(m=>!m.mine&&m.s==='done').length;
   $('#stSent').textContent=ms.filter(m=>m.mine).length;
   const open=ms.filter(m=>!m.mine&&(m.s==='new'||m.s==='active')).length;
-  $('#bdg').hidden=!open;$('#bdg').textContent=open;
+  $('#bdg').hidden=!open;$('#bdg').textContent=open;appBadge(open);
   $('#segIn').classList.toggle('on',seg==='in');$('#segOut').classList.toggle('on',seg==='out');
   const order={new:0,active:1,done:2,refused:3};
   const L2=ms.filter(m=>seg==='in'?!m.mine:m.mine).sort((a,b)=>order[a.s]-order[b.s]||b.at-a.at);
@@ -680,6 +689,8 @@ function hud(){
 function arrive(){const m=NAV.m;stopNav();sfx('pass');speak('Objectif atteint');toast('Objectif atteint !');
   if(m&&!m.mine&&m.s==='active')setTimeout(()=>showQuest(m),900);}
 
+$('#bdgBtn').onclick=async()=>{try{if(window.Notification&&Notification.permission!=='granted')await Notification.requestPermission()}catch(e){}badgeUI();render();if(window.Notification&&Notification.permission==='granted')toast('Pastille activée');else if(window.Notification&&Notification.permission==='denied')toast('Autorisez les notifications de Missions dans Réglages')};
+badgeUI();
 const opened=!!location.hash;render();handleHash();locate(opened?false:'jump');
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tab==='map'&&!cur&&!NAV.on&&!NAV.prev)locate(true)});
 if(!me.name)setTimeout(()=>{if(!location.hash&&tab==='map'&&!cur)toast('Bienvenue ! Choisissez votre pseudo dans Profil.')},800);
