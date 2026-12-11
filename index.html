@@ -22,22 +22,22 @@
    PICTURE la carte plein écran teintée bleu lavande, pins roses
    COLOUR nuit #14152b, panneau #1f2142, rose #ff4fa3, vert "réussi" #3ddc84
    TYPE   Anton capitales condensées + Inter */
-:root{--bg:#14152b;--panel:#1f2142;--panel2:#2a2c55;--line:#3a3d6e;--ink:#f2f2ff;--dim:#a3a6d6;--pink:#ff4fa3;--pink2:#ff86c0;--ok:#3ddc84;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--nb:max(10px,calc(env(safe-area-inset-bottom) - 14px));--ease:cubic-bezier(.32,1.25,.5,1)}
+:root{--bg:#14152b;--panel:#1f2142;--panel2:#2a2c55;--line:#3a3d6e;--ink:#f2f2ff;--dim:#a3a6d6;--pink:#ff4fa3;--pink2:#ff86c0;--ok:#3ddc84;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--gap:0px;--nb:calc(max(10px,calc(env(safe-area-inset-bottom) - 14px)) - var(--gap));--ease:cubic-bezier(.32,1.25,.5,1)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:#7d86c7;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 h1,h2,h3,.big{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;letter-spacing:.02em;text-transform:uppercase;margin:0;line-height:1.05}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
-#map{position:fixed;inset:0;background:#7d86c7}
-#map::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px #14152bcc;z-index:1}
+#map{position:fixed;top:0;left:0;right:0;bottom:calc(-1 * var(--gap));background:#7d86c7}
+
 .maplibregl-ctrl-attrib{font-size:9px;background:rgba(20,21,43,.6)!important;color:var(--dim)}
 .maplibregl-ctrl-attrib a{color:var(--dim)}
 .maplibregl-ctrl-bottom-right{bottom:calc(var(--nb) + 70px)}
 .maplibregl-ctrl-attrib-button{display:none}
 /* top bar */
-.top{position:fixed;left:0;right:0;top:0;z-index:500;padding:calc(var(--st) + 4px) 14px 8px;display:flex;align-items:center;gap:10px;background:linear-gradient(#14152bcc,#14152b00)}
-.top h1{font-size:28px;flex:1;text-shadow:0 2px 0 #000}
+.top{position:fixed;left:0;right:0;top:0;z-index:500;padding:calc(var(--st) + 4px) 14px 8px;display:flex;align-items:center;gap:10px;}
+.top h1{font-size:28px;flex:1;text-shadow:0 2px 0 #000,0 0 12px rgba(20,21,43,.55)}
 .top h1 span{color:var(--pink)}
 .resp{display:flex;align-items:center;gap:6px;padding:7px 12px;font-weight:800;font-size:14px;border-radius:20px;background:rgba(36,38,78,.42);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.35)}
 .av{width:36px;height:36px;flex:none;display:grid;place-items:center;background:var(--pink);color:#14152b;font:22px Anton,Impact,sans-serif;background-size:cover;background-position:center;border:2px solid var(--pink2)}
@@ -52,7 +52,7 @@ button{cursor:pointer;border:0;background:none}
 .nav button svg{transition:transform .35s var(--ease)}
 .nav .badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--pink);color:#14152b;font:12px Inter;font-weight:800;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center;border-radius:9px}
 /* sheets */
-.sheet{position:fixed;inset:0;z-index:550;background:rgba(20,21,43,.78);-webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 56px) 14px calc(var(--nb) + 90px);opacity:0;visibility:hidden;transform:translateY(18px) scale(.985);transition:opacity .28s ease,transform .42s var(--ease),visibility 0s .42s}
+.sheet{position:fixed;top:0;left:0;right:0;bottom:calc(-1 * var(--gap));z-index:550;background:rgba(20,21,43,.78);-webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 56px) 14px calc(var(--nb) + 90px);opacity:0;visibility:hidden;transform:translateY(18px) scale(.985);transition:opacity .28s ease,transform .42s var(--ease),visibility 0s .42s}
 .sheet.on{opacity:1;visibility:visible;transform:none;transition:opacity .28s ease,transform .42s var(--ease),visibility 0s}
 .sheet>h2{font-size:34px;margin:6px 0 14px}
 .sheet>h2 em{font-style:normal;color:var(--pink)}
@@ -127,7 +127,7 @@ textarea{min-height:70px;resize:vertical}
 .sheet.on~.fab,body:has(.sheet.on) .fab{opacity:0;pointer-events:none}
 .fab svg{width:22px;height:22px}
 /* passed */
-.passed{position:fixed;inset:0;z-index:900;display:none;place-items:center;background:radial-gradient(#0008,#000c);text-align:center;padding:20px}
+.passed{position:fixed;top:0;left:0;right:0;bottom:calc(-1 * var(--gap));z-index:900;display:none;place-items:center;background:radial-gradient(#0008,#000c);text-align:center;padding:20px}
 .passed.on{display:grid}
 .passed .big{font-size:clamp(44px,13vw,80px);color:var(--ok);text-shadow:0 4px 0 #000,0 0 30px #3ddc8466;animation:pop .6s cubic-bezier(.2,1.5,.4,1)}
 .passed .big.fail{color:#ff5a5a}
@@ -197,6 +197,13 @@ body.navon.lost .recen{display:flex}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(min-width:700px){.sheet>*{max-width:620px;margin-left:auto;margin-right:auto}}
 </style>
+<script>
+(()=>{const fix=()=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName))return;
+  const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches,portrait=innerHeight>innerWidth;
+  const g=sa&&portrait?Math.max(0,Math.min(90,screen.height-innerHeight)):0;
+  document.documentElement.style.setProperty('--gap',g+'px')};
+ fix();addEventListener('resize',fix);addEventListener('orientationchange',()=>setTimeout(fix,300));addEventListener('focusout',()=>setTimeout(fix,300));})();
+</script>
 </head>
 <body>
 <div id="map"></div>
@@ -279,7 +286,7 @@ body.navon.lost .recen{display:flex}
     <h3>MODE D'EMPLOI</h3>
     <p style="margin:0;font-size:14px;color:var(--dim)">1. Créez une mission, puis partagez le lien (SMS, WhatsApp…).<br>2. Votre partenaire l'ouvre : « Nouvelle quête » s'affiche sur sa carte.<br>3. Mission accomplie ? Il renvoie le lien de confirmation et vous êtes prévenu(e).<br><br>Sur iPhone : Safari → Partager → « Sur l'écran d'accueil » pour l'installer comme une app.</p>
   </div>
-  <p class="hint" style="text-align:center">Version 9</p>
+  <p class="hint" style="text-align:center">Version 10</p>
   <button class="btn wide" id="meReset" style="color:#ff8a8a">Tout effacer</button>
 </section>
 
