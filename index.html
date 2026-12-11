@@ -108,7 +108,14 @@ textarea{min-height:70px;resize:vertical}
 .pin .d{position:absolute;left:50%;top:50px;transform:translateX(-50%);font:13px Anton,Impact,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap}
 .pin.done .b{background:var(--ok)}
 .pin.sent .b{background:var(--pink)}
-.me{width:18px;height:18px;border-radius:50%;background:#4fb3ff;border:3px solid #fff;box-shadow:0 0 0 6px #4fb3ff44}
+.me{width:44px;height:44px;border-radius:50%;background:#4fb3ff center/cover;border:3px solid #fff;box-shadow:0 0 0 7px #4fb3ff55,0 4px 10px #0008;display:grid;place-items:center;color:#fff;font:26px/1 system-ui,sans-serif;font-weight:700;animation:pulse 2s infinite}
+.me.f{background-color:var(--pink);box-shadow:0 0 0 7px #ff4fa355,0 4px 10px #0008}
+.me.pic{font-size:0}
+@keyframes pulse{50%{box-shadow:0 0 0 14px #4fb3ff22,0 4px 10px #0008}}
+.me.f{animation-name:pulsef}@keyframes pulsef{50%{box-shadow:0 0 0 14px #ff4fa322,0 4px 10px #0008}}
+.gen{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line)}
+.gen button{padding:10px 4px;font-size:15px;color:var(--dim)}
+.gen button.on{background:var(--pink);color:#14152b;font-weight:800}
 .fab{position:fixed;right:14px;z-index:520;width:48px;height:48px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;bottom:calc(var(--sb) + 80px)}
 .fab svg{width:22px;height:22px}
 /* passed */
@@ -197,6 +204,11 @@ textarea{min-height:70px;resize:vertical}
     </div>
   </div>
   <div class="card">
+    <h3>MON SYMBOLE SUR LA CARTE</h3>
+    <div class="gen" id="gen"><button data-g="m">♂ Homme</button><button data-g="f">♀ Femme</button><button data-g="x">⚥ Autre</button></div>
+    <p class="hint">Votre photo le remplace si vous en ajoutez une.</p>
+  </div>
+  <div class="card">
     <div class="row"><label class="btn sm" style="flex:1">Choisir une photo<input type="file" id="mePic" accept="image/*" hidden></label><button class="btn sm" id="meNoPic">Retirer</button></div>
   </div>
   <div class="card">
@@ -278,7 +290,9 @@ function pinHtml(m){
   const c=CAT[m.c]||CATS[0];const cls=m.s==='done'?'done':m.mine?'sent':'';
   return `<div class="pin ${cls}"><div class="ring"></div><div class="b">${c[2]}</div><div class="hrt">${HEART}</div><div class="d">${esc(dist(m))}</div></div>`;
 }
-function drawPins(){
+function styleMe(){if(!meMk)return;const el=meMk.getElement(),g=me.g||'m';
+  el.className='me'+(g==='f'?' f':'')+(me.pic?' pic':'');el.style.backgroundImage=me.pic?`url("${me.pic}")`:'';el.textContent=me.pic?'':({m:'♂',f:'♀',x:'⚥'})[g];}
+function drawPins(){styleMe();
   pins.forEach(p=>p.remove());
   pins=ms.filter(m=>m.la!=null&&m.s!=='refused'&&!(m.s==='done'&&m.mine)).map(m=>mk(pinHtml(m),[m.la,m.lo],()=>showQuest(m)).addTo(map));
 }
@@ -286,7 +300,7 @@ function locate(fly){
   if(!navigator.geolocation)return;
   navigator.geolocation.getCurrentPosition(p=>{
     pos=[p.coords.latitude,p.coords.longitude];save('mi.pos',pos);
-    if(!meMk){const el=document.createElement('div');el.className='me';meMk=new ML.Marker({element:el}).setLngLat([pos[1],pos[0]]).addTo(map)}else meMk.setLngLat([pos[1],pos[0]]);
+    if(!meMk){const el=document.createElement('div');meMk=new ML.Marker({element:el}).setLngLat([pos[1],pos[0]]).addTo(map);styleMe()}else meMk.setLngLat([pos[1],pos[0]]);
     if(fly==='jump')map.jumpTo({center:[pos[1],pos[0]],zoom:15.5});else if(fly)map.flyTo({center:[pos[1],pos[0]],zoom:15.5});drawPins();
   },()=>fly&&toast('Position indisponible'),{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 }
@@ -425,6 +439,8 @@ $('#sentAgain').onclick=()=>{$('#fNew').reset();pick=null;pickLabel='';if(miniMk
 $('#meName').value=me.name||'';
 $('#meName').oninput=e=>{me.name=e.target.value.trim();persist()};
 $('#mePic').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=160,k=Math.max(s/img.width,s/img.height);c.width=c.height=s;c.getContext('2d').drawImage(img,(s-img.width*k)/2,(s-img.height*k)/2,img.width*k,img.height*k);me.pic=c.toDataURL('image/jpeg',.8);persist();URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)};
+document.querySelectorAll('#gen button').forEach(b=>b.classList.toggle('on',b.dataset.g===(me.g||'m')));
+$('#gen').onclick=e=>{const b=e.target.closest('button');if(!b)return;me.g=b.dataset.g;document.querySelectorAll('#gen button').forEach(x=>x.classList.toggle('on',x===b));persist()};
 $('#meNoPic').onclick=()=>{me.pic='';persist()};
 let armed=false;$('#meReset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Touchez encore pour confirmer';setTimeout(()=>{armed=false;e.target.textContent='Tout effacer'},3000);return}
   ms=[];me={name:'',pic:'',resp:0};$('#meName').value='';persist();e.target.textContent='Tout effacer';armed=false;toast('Tout est effacé')};
