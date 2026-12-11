@@ -294,7 +294,7 @@ body.navon.lost .recen{display:flex}
     <h3>MODE D'EMPLOI</h3>
     <p style="margin:0;font-size:14px;color:var(--dim)">1. Créez une mission, puis partagez le lien (SMS, WhatsApp…).<br>2. Votre partenaire l'ouvre : « Nouvelle quête » s'affiche sur sa carte.<br>3. Mission accomplie ? Il renvoie le lien de confirmation et vous êtes prévenu(e).<br><br>Sur iPhone : Safari → Partager → « Sur l'écran d'accueil » pour l'installer comme une app.</p>
   </div>
-  <p class="hint" style="text-align:center">Version 14</p>
+  <p class="hint" style="text-align:center">Version 15</p>
   <button class="btn wide" id="meReset" style="color:#ff8a8a">Tout effacer</button>
 </section>
 
@@ -381,12 +381,12 @@ function pinHtml(m){
 }
 function styleMe(){if(!meMk)return;const el=meMk.getElement(),g=me.g==='f'?'f':'m';
   el.className='me'+(g==='f'?' f':'')+(me.pic?' pic':'');el.style.backgroundImage=me.pic?`url("${me.pic}")`:'';el.innerHTML=me.pic?'':AVS[g]||AVS.m;}
-const ZONE=1; // km
+const ZONE=0.05; // km : rayon 50 m, soit 100 m de diamètre
 async function tryPass(m){
   let p=null;try{p=await getFix(true)}catch(e){}
   if(!p){toast('Position indisponible : autorisez la localisation pour valider.');return}
   pos=p;if(meMk)meMk.setLngLat([p[1],p[0]]);const d=km(p,[m.la,m.lo]);
-  if(d>ZONE){sfx('fail');toast(`Hors zone : vous êtes à ${fmtD(d*1000)}. Approchez-vous à moins de 1 km.`);showQuest(m);return}
+  if(d>ZONE){sfx('fail');toast(`Hors zone : vous êtes à ${fmtD(d*1000)}. Approchez-vous à moins de 50 m.`);showQuest(m);return}
   pass(m)}
 function circle(la,lo,r){const pts=[];for(let i=0;i<=64;i++){const a=i/64*2*Math.PI;pts.push([lo+r/(111.32*Math.cos(la*Math.PI/180))*Math.sin(a),la+r/110.54*Math.cos(a)])}return pts}
 function drawZones(){if(!map.isStyleLoaded())return;
