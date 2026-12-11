@@ -203,6 +203,13 @@ body.navon.lost .recen{display:flex}
 .plus svg{width:26px;height:26px}
 .back{width:44px;height:44px;flex:none;border-radius:22px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);transition:transform .2s var(--ease)}
 .back svg{width:22px;height:22px}
+.clip{display:flex;align-items:center;gap:8px;background:rgba(31,33,66,.72);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:10px 10px 10px 14px;margin-bottom:8px}
+.clip .ph{flex:1;font-weight:600;font-size:15px}.clip .ph small{display:block;color:var(--dim);font-weight:400;font-size:12px}
+.clip.ok .ph small{color:var(--ok)}
+.cb{width:44px;height:44px;flex:none;border-radius:22px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.cb svg{width:20px;height:20px}.cb[disabled]{opacity:.3}
+.cb.rec{color:#ff4d5e}.cb.rec.on{background:#ff4d5e;color:#fff;animation:recp 1s infinite}
+@keyframes recp{50%{box-shadow:0 0 0 8px rgba(255,77,94,.25)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(min-width:700px){.sheet>*{max-width:620px;margin-left:auto;margin-right:auto}}
 </style>
@@ -264,6 +271,12 @@ body.navon.lost .recen{display:flex}
 </section>
 
 <!-- Profile -->
+<section class="sheet" id="s-voice">
+  <div class="shd"><button class="back" id="backVoice" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Ma <em>voix</em></h2></div>
+  <div class="card"><p style="margin:0;font-size:14px;color:var(--dim)">Touchez ● pour enregistrer chaque phrase, puis touchez à nouveau pour arrêter. Parlez près du micro, dans un endroit calme. Les phrases manquantes seront dites par la voix de synthèse.</p>
+  <p class="hint" id="clipCount" style="font-weight:800;color:var(--ink)"></p></div>
+  <div id="clipList"></div>
+</section>
 <section class="sheet" id="s-me">
   <div class="shd"><h2>Mon <em>profil</em></h2><button class="back" id="closeMe" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="card prof">
@@ -285,6 +298,7 @@ body.navon.lost .recen{display:flex}
     <h3>VOIX DU GPS</h3>
     <div class="row"><select id="vSel" style="flex:1;min-height:44px;background:rgba(10,11,28,.55);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:0 10px;font-size:16px"></select><button class="btn sm" type="button" id="vTest">Tester</button></div>
     <p class="hint" id="vHint"></p>
+    <button class="btn wide sm" type="button" id="vMine" style="margin-top:8px">Enregistrer ma voix</button>
   </div>
   <div class="card">
     <h3>PASTILLE SUR L'ICÔNE</h3>
@@ -299,7 +313,7 @@ body.navon.lost .recen{display:flex}
     <h3>MODE D'EMPLOI</h3>
     <p style="margin:0;font-size:14px;color:var(--dim)">1. Créez une mission, puis partagez le lien (SMS, WhatsApp…).<br>2. Votre partenaire l'ouvre : « Nouvelle quête » s'affiche sur sa carte.<br>3. Mission accomplie ? Il renvoie le lien de confirmation et vous êtes prévenu(e).<br><br>Sur iPhone : Safari → Partager → « Sur l'écran d'accueil » pour l'installer comme une app.</p>
   </div>
-  <p class="hint" style="text-align:center">Version 16</p>
+  <p class="hint" style="text-align:center">Version 17</p>
   <button class="btn wide" id="meReset" style="color:#ff8a8a">Tout effacer</button>
 </section>
 
@@ -431,7 +445,7 @@ const fmtDue=x=>{if(!x)return'';const d=new Date(x);return isNaN(d)?'':d.toLocal
 /* ---------- tabs ---------- */
 let tab='map';
 const TABS=['map','list','list','map'];
-function go(t){tab=t;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t||(t==='new'&&b.dataset.t==='list')));$('#ind').style.opacity=t==='me'?0:1;$('#ind').style.transform=`translateX(${TABS.indexOf(t)*100}%)`;
+function go(t){tab=t;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t||(t==='new'&&b.dataset.t==='list')));$('#ind').style.opacity=(t==='me'||t==='voice')?0:1;$('#ind').style.transform=`translateX(${TABS.indexOf(t)*100}%)`;
   document.querySelectorAll('.sheet').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));
   if(t==='new')setTimeout(()=>mini.resize(),50);
   if(t==='map')setTimeout(()=>map.resize(),50);
@@ -622,7 +636,7 @@ function pickVoice(){const vs=frVoices();if(!vs.length)return null;const want=lo
   return vs.find(v=>v.name===want)||vs.slice().sort((a,b)=>voiceScore(b)-voiceScore(a))[0]}
 function speak(t,force){if((!NAV.voice&&!force)||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='fr-FR';u.rate=voiceScore(v||{name:''})>=60?1:1.04;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
 function voiceUI(){const sel=$('#vSel');if(!sel)return;const vs=frVoices().sort((a,b)=>voiceScore(b)-voiceScore(a)),cur=pickVoice();
-  sel.innerHTML=vs.length?vs.map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?' selected':''}>${esc(v.name)}${voiceScore(v)>=60?' ★':''}</option>`).join(''):'<option>Voix par défaut</option>';
+  const mine=useMine();sel.innerHTML=`<option value="__mine__"${mine?' selected':''}>Ma voix (enregistrée)</option>`+(vs.length?vs.map(v=>`<option value="${esc(v.name)}"${!mine&&cur&&v.name===cur.name?' selected':''}>${esc(v.name)}${voiceScore(v)>=60?' ★':''}</option>`).join(''):'<option value="">Voix par défaut</option>');
   const best=vs.some(v=>voiceScore(v)>=60);
   $('#vHint').textContent=best?'★ = voix haute qualité.':'Pour une voix bien plus naturelle : Réglages › Accessibilité › Contenu énoncé › Voix › Français, puis téléchargez « Audrey (Premium) » ou « Thomas (Premium) ». Elle sera choisie automatiquement.'}
 try{speechSynthesis.addEventListener('voiceschanged',voiceUI)}catch(e){}
@@ -640,11 +654,62 @@ async function fetchRoute(from,to,head){
   if(!j||!j.routes||!j.routes[0])j=await (await fetch(u(null))).json();
   if(!j.routes||!j.routes[0])throw new Error('no route');return j.routes[0];}
 const angDiff=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
+/* ---------- ma voix ---------- */
+const CLIPS=[['depart','C’est parti'],['dans50','Dans 50 mètres'],['dans100','Dans 100 mètres'],['dans200','Dans 200 mètres'],['dans300','Dans 300 mètres'],['dans500','Dans 500 mètres'],['dans1k','Dans 1 kilomètre'],
+ ['droite','Tournez à droite'],['gauche','Tournez à gauche'],['ldroite','Légèrement à droite'],['lgauche','Légèrement à gauche'],['toutdroit','Continuez tout droit'],['demitour','Faites demi-tour'],
+ ['rp1','Au rond-point, prenez la 1re sortie'],['rp2','Au rond-point, prenez la 2e sortie'],['rp3','Au rond-point, prenez la 3e sortie'],['rp4','Au rond-point, prenez la 4e sortie'],
+ ['nouvel','Nouvel itinéraire'],['arrive','Objectif atteint']];
+const VDB={db:null,blobs:{},bufs:{}};
+function vdb(){return new Promise((ok,ko)=>{if(VDB.db)return ok(VDB.db);try{const r=indexedDB.open('missions-voice',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>ok(VDB.db=r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}})}
+async function vLoad(){try{const db=await vdb();const tx=db.transaction('clips');const st=tx.objectStore('clips');
+  await Promise.all(CLIPS.map(([k])=>new Promise(ok=>{const g=st.get(k);g.onsuccess=()=>{if(g.result)VDB.blobs[k]=g.result;ok()};g.onerror=()=>ok()})))}catch(e){}}
+async function vPut(k,b){const db=await vdb();await new Promise((ok,ko)=>{const tx=db.transaction('clips','readwrite');b?tx.objectStore('clips').put(b,k):tx.objectStore('clips').delete(k);tx.oncomplete=ok;tx.onerror=()=>ko(tx.error)});
+  if(b)VDB.blobs[k]=b;else delete VDB.blobs[k];delete VDB.bufs[k]}
+const ctx=()=>{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx};
+async function vBuf(k){if(VDB.bufs[k])return VDB.bufs[k];const ab=await VDB.blobs[k].arrayBuffer();return VDB.bufs[k]=await new Promise((ok,ko)=>ctx().decodeAudioData(ab,ok,ko))}
+let vSrcs=[];
+async function playTokens(tok){const c=ctx();vSrcs.forEach(x=>{try{x.stop()}catch(e){}});vSrcs=[];try{speechSynthesis.cancel()}catch(e){}
+  const bufs=await Promise.all(tok.map(vBuf));let t=c.currentTime+.05;
+  bufs.forEach(b=>{const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(t);vSrcs.push(s);t+=b.duration+.12})}
+const useMine=()=>load('mi.vname','')==='__mine__';
+function say(tok,text,force){if(!NAV.voice&&!force)return;
+  if(useMine()&&tok&&tok.length&&tok.every(k=>VDB.blobs[k])){playTokens(tok).catch(()=>speak(text,force));return}
+  speak(text,force)}
+function stepTok(st){if(!st)return null;const mn=st.maneuver||{},t=mn.type,md=mn.modifier;
+  if(t==='arrive')return['arrive'];if(t==='depart')return['depart'];
+  if(t==='roundabout'||t==='rotary')return['rp'+Math.min(4,Math.max(1,mn.exit||1))];
+  if(md==='uturn')return['demitour'];if(md==='slight right')return['ldroite'];if(md==='slight left')return['lgauche'];
+  if(md==='right'||md==='sharp right')return['droite'];if(md==='left'||md==='sharp left')return['gauche'];
+  return['toutdroit']}
+const distTok=d=>{const b=[[50,'dans50'],[100,'dans100'],[200,'dans200'],[300,'dans300'],[500,'dans500'],[1000,'dans1k']];return b.reduce((a,x)=>Math.abs(x[0]-d)<Math.abs(a[0]-d)?x:a)[1]};
+let rec=null;
+async function toggleRec(k){
+  if(rec){const r=rec;rec=null;r.mr.stop();return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast('Micro refusé : autorisez-le pour Missions dans Réglages.');return}
+  const mr=new MediaRecorder(stream),chunks=[];rec={k,mr};
+  mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const b=new Blob(chunks,{type:mr.mimeType||'audio/mp4'});
+    if(b.size>800){await vPut(k,b);clipUI();try{playTokens([k])}catch(e){}}else{toast('Enregistrement trop court');clipUI()}};
+  mr.start();clipUI();setTimeout(()=>{if(rec&&rec.mr===mr){rec=null;mr.stop()}},6000)}
+const IC={rec:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="currentColor"/></svg>',stop:'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>',
+ play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'};
+function clipUI(){const n=CLIPS.filter(([k])=>VDB.blobs[k]).length;$('#clipCount').textContent=`${n} / ${CLIPS.length} phrases enregistrées`;
+  $('#clipList').innerHTML=CLIPS.map(([k,t])=>{const has=!!VDB.blobs[k],on=rec&&rec.k===k;
+    return `<div class="clip ${has?'ok':''}"><div class="ph">${esc(t)}<small>${on?'Enregistrement… touchez ■':has?'Enregistrée':'À enregistrer'}</small></div>
+    <button class="cb rec ${on?'on':''}" data-a="rec" data-k="${k}" aria-label="Enregistrer">${on?IC.stop:IC.rec}</button>
+    <button class="cb" data-a="play" data-k="${k}" ${has&&!rec?'':'disabled'} aria-label="Écouter">${IC.play}</button>
+    <button class="cb" data-a="del" data-k="${k}" ${has&&!rec?'':'disabled'} aria-label="Supprimer">${IC.del}</button></div>`}).join('')}
+$('#clipList').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.k;
+  if(b.dataset.a==='rec'){if(rec&&rec.k!==k)return;toggleRec(k)}else if(b.dataset.a==='play')playTokens([k]).catch(()=>toast('Lecture impossible'));else vPut(k,null).then(clipUI)};
+$('#vMine').onclick=()=>{go('voice');clipUI()};
+$('#backVoice').onclick=()=>{if(rec){const r=rec;rec=null;r.mr.stop()}go('me');voiceUI()};
+vLoad();
 function startTxt(r){const st=r.legs[0].steps,d0=st[0],nx=st[1];
   const back=NAV.head!=null&&d0&&d0.maneuver&&d0.maneuver.bearing_after!=null&&angDiff(NAV.head,d0.maneuver.bearing_after)>110;
   let t=back?'Faites demi-tour dès que possible':'';
   if(nx&&nx.maneuver.type!=='arrive')t+=(t?', puis ':'')+'dans '+sayD(d0.distance)+', '+stepTxt(nx).toLowerCase();
-  return {t:t.charAt(0).toUpperCase()+t.slice(1),back};}
+  const tok=(back?['demitour']:['depart']).concat(nx&&nx.maneuver.type!=='arrive'?[distTok(d0.distance)].concat(stepTok(nx)):[]);
+  return {t:t.charAt(0).toUpperCase()+t.slice(1),back,tok};}
 const getFix=(fresh)=>new Promise((ok,ko)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),ko,{enableHighAccuracy:true,timeout:12000,maximumAge:fresh?0:15000}):ko());
 async function openNav(m){
   closeQuest();NAV.m=m;NAV.prev=true;document.body.classList.add('prevon');
@@ -664,7 +729,7 @@ async function previewRoute(){
 function closePrev(){NAV.prev=false;document.body.classList.remove('prevon');if(!NAV.on)setRoute(null)}
 $('#npX').onclick=closePrev;
 $('#npGo').onclick=()=>{if(!NAV.r)return;closePrev();startNav()};
-function startNav(){
+function startNav(){try{ctx()}catch(e){}
   NAV.on=true;NAV.reN=0;NAV.lastSaidRe=0;NAV.steps=NAV.r.legs[0].steps;NAV.si=0;NAV.said={};NAV.off=0;NAV.follow=true;NAV.head=null;NAV.last=pos;
   setRoute(NAV.r.geometry);document.body.classList.add('navon');document.body.classList.remove('lost');
   $('#nVo').innerHTML=VOI(NAV.voice);
@@ -672,7 +737,7 @@ function startNav(){
     NAV.arrow=new ML.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'})}
   NAV.arrow.setLngLat([pos[1],pos[0]]).addTo(map);
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>NAV.wake=w).catch(()=>{})}catch(e){}
-  {const st=startTxt(NAV.r);NAV.back=st.back;NAV.said['s1_'+NAV.r.distance+'f']=1;speak(st.t||stepTxt(NAV.steps[0]))}
+  {const st=startTxt(NAV.r);NAV.back=st.back;NAV.said['s1_'+NAV.r.distance+'f']=1;say(st.tok,st.t||stepTxt(NAV.steps[0]))}
   NAV.watch=navigator.geolocation.watchPosition(onFix,()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
   hud();follow(true);}
 function stopNav(msg){if(NAV.watch!=null)navigator.geolocation.clearWatch(NAV.watch);NAV.watch=null;NAV.on=false;
@@ -694,7 +759,7 @@ async function reroute(){if(NAV.busy)return;NAV.busy=true;NAV.lastRe=Date.now();
     NAV.r=r;NAV.steps=r.legs[0].steps;NAV.si=0;NAV.said={};NAV.off=0;NAV.reN=(NAV.reN||0)+1;setRoute(r.geometry);
     const st=startTxt(r);NAV.back=st.back;
     const quiet=Date.now()-(NAV.lastSaidRe||0)<45000;NAV.lastSaidRe=Date.now();
-    NAV.said['s1_'+r.distance+'f']=1;speak((quiet?'':'Nouvel itinéraire. ')+st.t);hud();
+    NAV.said['s1_'+r.distance+'f']=1;say((quiet?[]:['nouvel']).concat(st.tok),(quiet?'':'Nouvel itinéraire. ')+st.t);hud();
   }catch(e){}finally{NAV.busy=false}}
 function onFix(p){
   const np=[p.coords.latitude,p.coords.longitude],h=p.coords.heading,sp=p.coords.speed;
@@ -719,15 +784,15 @@ function hud(){
   const dur=NAV.r.duration*Math.min(1,rem/Math.max(1,NAV.r.distance));
   $('#nEta').textContent='Arrivée '+clock(dur);$('#nRem').textContent=fmtT(dur)+' · '+fmtD(rem);
   const k='s'+(NAV.si+1)+'_'+NAV.r.distance,far=NAV.mode==='car'?300:90,near=NAV.mode==='car'?45:18;
-  if(d<=near&&!NAV.said[k+'n']){NAV.said[k+'n']=NAV.said[k+'f']=1;speak(stepTxt(nx))}
-  else if(d<=far&&d>near*1.5&&!NAV.said[k+'f']){NAV.said[k+'f']=1;speak('Dans '+sayD(d)+', '+stepTxt(nx).toLowerCase())}}
-function arrive(){const m=NAV.m;stopNav();sfx('pass');speak('Objectif atteint');toast('Objectif atteint !');
+  if(d<=near&&!NAV.said[k+'n']){NAV.said[k+'n']=NAV.said[k+'f']=1;say(stepTok(nx),stepTxt(nx))}
+  else if(d<=far&&d>near*1.5&&!NAV.said[k+'f']){NAV.said[k+'f']=1;say([distTok(d)].concat(stepTok(nx)),'Dans '+sayD(d)+', '+stepTxt(nx).toLowerCase())}}
+function arrive(){const m=NAV.m;stopNav();sfx('pass');say(['arrive'],'Objectif atteint');toast('Objectif atteint !');
   if(m&&!m.mine&&m.s==='active')setTimeout(()=>showQuest(m),900);}
 
 $('#bdgBtn').onclick=async()=>{try{if(window.Notification&&Notification.permission!=='granted')await Notification.requestPermission()}catch(e){}badgeUI();render();if(window.Notification&&Notification.permission==='granted')toast('Pastille activée');else if(window.Notification&&Notification.permission==='denied')toast('Autorisez les notifications de Missions dans Réglages')};
 voiceUI();
-$('#vSel').onchange=e=>{save('mi.vname',e.target.value);speak('Dans 200 mètres, tournez à droite.',true)};
-$('#vTest').onclick=()=>{voiceUI();speak('Dans 200 mètres, au rond-point, prenez la deuxième sortie.',true)};
+$('#vSel').onchange=e=>{save('mi.vname',e.target.value);if(e.target.value==='__mine__'&&!Object.keys(VDB.blobs).length){go('voice');clipUI()}else say(['dans200','droite'],'Dans 200 mètres, tournez à droite.',true)};
+$('#vTest').onclick=()=>{voiceUI();say(['dans200','rp2'],'Dans 200 mètres, au rond-point, prenez la deuxième sortie.',true)};
 badgeUI();
 const opened=!!location.hash;render();handleHash();locate(opened?false:'jump');
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tab==='map'&&!cur&&!NAV.on&&!NAV.prev)locate(true)});
