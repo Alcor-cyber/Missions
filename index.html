@@ -221,6 +221,7 @@ textarea{min-height:70px;resize:vertical}
     <h3>MODE D'EMPLOI</h3>
     <p style="margin:0;font-size:14px;color:var(--dim)">1. Créez une mission, puis partagez le lien (SMS, WhatsApp…).<br>2. Votre partenaire l'ouvre : « Nouvelle quête » s'affiche sur sa carte.<br>3. Mission accomplie ? Il renvoie le lien de confirmation et vous êtes prévenu(e).<br><br>Sur iPhone : Safari → Partager → « Sur l'écran d'accueil » pour l'installer comme une app.</p>
   </div>
+  <p class="hint" style="text-align:center">Version 5</p>
   <button class="btn wide" id="meReset" style="color:#ff8a8a">Tout effacer</button>
 </section>
 
@@ -472,7 +473,11 @@ window.addEventListener('hashchange',handleHash);
 const opened=!!location.hash;render();handleHash();locate(opened?false:'jump');
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tab==='map'&&!cur)locate(true)});
 if(!me.name)setTimeout(()=>{if(!location.hash&&tab==='map'&&!cur)toast('Bienvenue ! Choisissez votre pseudo dans Profil.')},800);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update()})}).catch(()=>{});
+}
 }
 </script>
 </body>
