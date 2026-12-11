@@ -266,7 +266,8 @@ const base=()=>location.href.split('#')[0].split('?')[0];
 /* ---------- map ---------- */
 const ML=maplibregl;
 const mkMap=(id,z,att)=>new ML.Map({container:id,style:window.MAP_STYLE,center:[2.3488,48.8656],zoom:z,maxZoom:19,attributionControl:att?{compact:false}:false,dragRotate:false,pitchWithRotate:false,touchPitch:false});
-const map=mkMap('map',14.5,true);map.touchZoomRotate.disableRotation();
+const last=load('mi.pos',null);
+const map=mkMap('map',last?15.5:14.5,true);if(last)map.jumpTo({center:[last[1],last[0]]});map.touchZoomRotate.disableRotation();
 let pos=null,meMk=null,pins=[];
 const mk=(html,ll,click)=>{const el=document.createElement('div');el.innerHTML=html;const n=el.firstElementChild;
   if(click)n.addEventListener('click',e=>{e.stopPropagation();click()});
@@ -284,9 +285,9 @@ function drawPins(){
 function locate(fly){
   if(!navigator.geolocation)return;
   navigator.geolocation.getCurrentPosition(p=>{
-    pos=[p.coords.latitude,p.coords.longitude];
+    pos=[p.coords.latitude,p.coords.longitude];save('mi.pos',pos);
     if(!meMk){const el=document.createElement('div');el.className='me';meMk=new ML.Marker({element:el}).setLngLat([pos[1],pos[0]]).addTo(map)}else meMk.setLngLat([pos[1],pos[0]]);
-    if(fly)map.flyTo({center:[pos[1],pos[0]],zoom:15.5});drawPins();
+    if(fly==='jump')map.jumpTo({center:[pos[1],pos[0]],zoom:15.5});else if(fly)map.flyTo({center:[pos[1],pos[0]],zoom:15.5});drawPins();
   },()=>fly&&toast('Position indisponible'),{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 }
 $('#locate').onclick=()=>locate(true);
@@ -445,7 +446,8 @@ function handleHash(){
 }
 window.addEventListener('hashchange',handleHash);
 
-render();handleHash();locate(false);
+const opened=!!location.hash;render();handleHash();locate(opened?false:'jump');
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tab==='map'&&!cur)locate(true)});
 if(!me.name)setTimeout(()=>{if(!location.hash&&tab==='map'&&!cur)toast('Bienvenue ! Choisissez votre pseudo dans Profil.')},800);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
