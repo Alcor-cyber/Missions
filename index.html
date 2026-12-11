@@ -210,6 +210,10 @@ body.navon.lost .recen{display:flex}
 .cb svg{width:20px;height:20px}.cb[disabled]{opacity:.3}
 .cb.rec{color:#ff4d5e}.cb.rec.on{background:#ff4d5e;color:#fff;animation:recp 1s infinite}
 @keyframes recp{50%{box-shadow:0 0 0 8px rgba(255,77,94,.25)}}
+.scn{display:flex;gap:12px;align-items:center;margin-top:10px;padding:12px;border-radius:16px;background:rgba(10,11,28,.5);animation:in .35s var(--ease)}
+.scn[hidden]{display:none}
+.scn .ar{width:54px;height:54px;flex:none;border-radius:14px;background:var(--pink);color:#14152b;display:grid;place-items:center}.scn .ar svg{width:34px;height:34px}
+.scn b{font:18px Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase}.scn p{margin:2px 0 0;font-size:14px;color:var(--dim)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(min-width:700px){.sheet>*{max-width:620px;margin-left:auto;margin-right:auto}}
 </style>
@@ -274,7 +278,9 @@ body.navon.lost .recen{display:flex}
 <section class="sheet" id="s-voice">
   <div class="shd"><button class="back" id="backVoice" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Ma <em>voix</em></h2></div>
   <div class="card"><p style="margin:0;font-size:14px;color:var(--dim)">Touchez ● pour enregistrer chaque phrase, puis touchez à nouveau pour arrêter. Parlez près du micro, dans un endroit calme. Les phrases manquantes seront dites par la voix de synthèse.</p>
-  <p class="hint" id="clipCount" style="font-weight:800;color:var(--ink)"></p></div>
+  <p class="hint" id="clipCount" style="font-weight:800;color:var(--ink)"></p>
+  <button class="btn pink wide scnBtn" type="button" style="margin-top:10px">Mise en situation</button>
+  <div class="scn scnBox" hidden><div class="ar scnI"></div><div style="flex:1"><b class="scnT"></b><p class="scnX"></p></div></div></div>
   <div id="clipList"></div>
 </section>
 <section class="sheet" id="s-me">
@@ -296,7 +302,8 @@ body.navon.lost .recen{display:flex}
   </div>
   <div class="card">
     <h3>VOIX DU GPS</h3>
-    <div class="row"><select id="vSel" style="flex:1;min-height:44px;background:rgba(10,11,28,.55);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:0 10px;font-size:16px"></select><button class="btn sm" type="button" id="vTest">Tester</button></div>
+    <div class="row"><select id="vSel" style="flex:1;min-height:44px;background:rgba(10,11,28,.55);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:0 10px;font-size:16px"></select><button class="btn sm" type="button" id="vTest">Écouter</button></div>
+    <div class="scn scnBox" hidden><div class="ar scnI"></div><div style="flex:1"><b class="scnT"></b><p class="scnX"></p></div></div>
     <p class="hint" id="vHint"></p>
     <button class="btn wide sm" type="button" id="vMine" style="margin-top:8px">Enregistrer ma voix</button>
   </div>
@@ -313,7 +320,7 @@ body.navon.lost .recen{display:flex}
     <h3>MODE D'EMPLOI</h3>
     <p style="margin:0;font-size:14px;color:var(--dim)">1. Créez une mission, puis partagez le lien (SMS, WhatsApp…).<br>2. Votre partenaire l'ouvre : « Nouvelle quête » s'affiche sur sa carte.<br>3. Mission accomplie ? Il renvoie le lien de confirmation et vous êtes prévenu(e).<br><br>Sur iPhone : Safari → Partager → « Sur l'écran d'accueil » pour l'installer comme une app.</p>
   </div>
-  <p class="hint" style="text-align:center">Version 17</p>
+  <p class="hint" style="text-align:center">Version 18</p>
   <button class="btn wide" id="meReset" style="color:#ff8a8a">Tout effacer</button>
 </section>
 
@@ -608,7 +615,7 @@ const sayD=m=>m<1000?(m<100?Math.max(5,Math.round(m/5)*5):Math.round(m/50)*50)+'
 const fmtT=s=>{const mn=Math.max(1,Math.round(s/60));return mn<60?mn+' min':Math.floor(mn/60)+' h '+String(mn%60).padStart(2,'0')};
 const clock=s=>new Date(Date.now()+s*1000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 const MOD={left:'à gauche',right:'à droite','slight left':'légèrement à gauche','slight right':'légèrement à droite','sharp left':'franchement à gauche','sharp right':'franchement à droite',straight:'tout droit',uturn:'demi-tour'};
-function stepTxt(st){const mn=st.maneuver||{},t=mn.type,md=mn.modifier,on=st.name?' sur '+st.name:'',m=MOD[md]||'';
+function stepTxt(st,withName){const mn=st.maneuver||{},t=mn.type,md=mn.modifier,on=withName&&st.name?' sur '+st.name:'',m=MOD[md]||'';
   if(t==='arrive')return 'Objectif atteint';
   if(t==='depart')return 'Partez'+(on||' vers l’objectif');
   if(t==='roundabout'||t==='rotary')return `Au rond-point, prenez la ${mn.exit===1?'1re':(mn.exit||1)+'e'} sortie`+on;
@@ -703,6 +710,23 @@ $('#clipList').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)
   if(b.dataset.a==='rec'){if(rec&&rec.k!==k)return;toggleRec(k)}else if(b.dataset.a==='play')playTokens([k]).catch(()=>toast('Lecture impossible'));else vPut(k,null).then(clipUI)};
 $('#vMine').onclick=()=>{go('voice');clipUI()};
 $('#backVoice').onclick=()=>{if(rec){const r=rec;rec=null;r.mr.stop()}go('me');voiceUI()};
+const SCN=[
+ {s:'Départ',tok:['depart','dans300','droite']},{s:'Tourner à droite',tok:['dans200','droite']},{s:'Tourner à gauche',tok:['dans100','gauche']},
+ {s:'Grande ligne droite',tok:['dans1k','toutdroit']},{s:'Bifurcation',tok:['dans500','ldroite']},{s:'Bifurcation',tok:['dans300','lgauche']},
+ {s:'Rond-point',tok:['dans200','rp1']},{s:'Rond-point',tok:['dans300','rp2']},{s:'Rond-point',tok:['dans100','rp3']},{s:'Rond-point',tok:['dans500','rp4']},
+ {s:'Au carrefour',tok:['gauche']},{s:'Au carrefour',tok:['droite']},{s:'Vous êtes à contresens',tok:['demitour']},
+ {s:'Vous avez raté le virage',tok:['nouvel','dans50','droite']},{s:'Vous avez raté le virage',tok:['nouvel','demitour']},{s:'Dernière ligne droite',tok:['dans100','toutdroit']},{s:'Arrivée',tok:['arrive']}];
+const TXT=Object.fromEntries(CLIPS);
+let lastScn=-1;
+function scenario(){const mine=useMine(),ok=SCN.map((x,i)=>i).filter(i=>!mine||SCN[i].tok.every(k=>VDB.blobs[k]));
+  const pool=(ok.length?ok:SCN.map((x,i)=>i)).filter(i=>i!==lastScn);const i=pool[Math.floor(Math.random()*pool.length)]??0;lastScn=i;const sc=SCN[i];
+  const txt=sc.tok.map((k,j)=>j?TXT[k].charAt(0).toLowerCase()+TXT[k].slice(1):TXT[k]).join(', ');
+  say(sc.tok,txt,true);
+  const all=(c,f)=>document.querySelectorAll(c).forEach(f);all('.scnBox',e=>e.hidden=false);all('.scnT',e=>e.textContent=sc.s);all('.scnX',e=>e.textContent='« '+txt+' »');
+  const ic=stepIcon({maneuver:sc.tok.includes('arrive')?{type:'arrive'}:sc.tok.some(k=>/^rp/.test(k))?{type:'roundabout'}:{modifier:{droite:'right',gauche:'left',ldroite:'slight right',lgauche:'slight left',demitour:'uturn'}[sc.tok[sc.tok.length-1]]||'straight'}});
+  all('.scnI',e=>e.innerHTML=ic);
+  if(mine&&!ok.length)toast('Enregistrez d’abord quelques phrases : la voix de synthèse prend le relais.')}
+document.querySelectorAll('.scnBtn').forEach(b=>b.onclick=()=>{try{ctx()}catch(e){}scenario()});
 vLoad();
 function startTxt(r){const st=r.legs[0].steps,d0=st[0],nx=st[1];
   const back=NAV.head!=null&&d0&&d0.maneuver&&d0.maneuver.bearing_after!=null&&angDiff(NAV.head,d0.maneuver.bearing_after)>110;
@@ -778,8 +802,8 @@ function hud(){
   const d=pos?km(pos,[nx.maneuver.location[1],nx.maneuver.location[0]])*1000:nx.distance;
   if(NAV.back&&NAV.si===0&&NAV.head!=null&&NAV.steps[0].maneuver.bearing_after!=null&&angDiff(NAV.head,NAV.steps[0].maneuver.bearing_after)<70)NAV.back=false;
   if(NAV.back&&NAV.si===0){$('#nAr').innerHTML=stepIcon({maneuver:{modifier:'uturn'}});$('#nDd').textContent='Demi-tour';$('#nTx').textContent='Faites demi-tour dès que possible';$('#nTh').textContent='Puis '+stepTxt(nx).toLowerCase()}
-  else{$('#nAr').innerHTML=stepIcon(nx);$('#nDd').textContent=fmtD(d);$('#nTx').textContent=stepTxt(nx);
-  const n2=NAV.steps[NAV.si+2];$('#nTh').textContent=n2&&nx.distance<120&&n2.maneuver.type!=='arrive'?'Puis '+stepTxt(n2).toLowerCase():'';}
+  else{$('#nAr').innerHTML=stepIcon(nx);$('#nDd').textContent=fmtD(d);$('#nTx').textContent=stepTxt(nx,1);
+  const n2=NAV.steps[NAV.si+2];$('#nTh').textContent=n2&&nx.distance<120&&n2.maneuver.type!=='arrive'?'Puis '+stepTxt(n2,1).toLowerCase():'';}
   let rem=d;for(let j=NAV.si+1;j<NAV.steps.length;j++)rem+=NAV.steps[j].distance;
   const dur=NAV.r.duration*Math.min(1,rem/Math.max(1,NAV.r.distance));
   $('#nEta').textContent='Arrivée '+clock(dur);$('#nRem').textContent=fmtT(dur)+' · '+fmtD(rem);
@@ -792,7 +816,7 @@ function arrive(){const m=NAV.m;stopNav();sfx('pass');say(['arrive'],'Objectif a
 $('#bdgBtn').onclick=async()=>{try{if(window.Notification&&Notification.permission!=='granted')await Notification.requestPermission()}catch(e){}badgeUI();render();if(window.Notification&&Notification.permission==='granted')toast('Pastille activée');else if(window.Notification&&Notification.permission==='denied')toast('Autorisez les notifications de Missions dans Réglages')};
 voiceUI();
 $('#vSel').onchange=e=>{save('mi.vname',e.target.value);if(e.target.value==='__mine__'&&!Object.keys(VDB.blobs).length){go('voice');clipUI()}else say(['dans200','droite'],'Dans 200 mètres, tournez à droite.',true)};
-$('#vTest').onclick=()=>{voiceUI();say(['dans200','rp2'],'Dans 200 mètres, au rond-point, prenez la deuxième sortie.',true)};
+$('#vTest').onclick=()=>{voiceUI();scenario()};
 badgeUI();
 const opened=!!location.hash;render();handleHash();locate(opened?false:'jump');
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tab==='map'&&!cur&&!NAV.on&&!NAV.prev)locate(true)});
