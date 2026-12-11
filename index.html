@@ -212,7 +212,7 @@ body.navon.lost .recen{display:flex}
 <!-- Missions list -->
 <section class="sheet" id="s-list">
   <h2>Mes <em>missions</em></h2>
-  <div class="seg"><button id="segIn" class="on">Reçues</button><button id="segOut">Envoyées</button></div>
+  <div class="seg"><button id="segIn" class="on">Mes quêtes</button><button id="segOut">Envoyées</button></div>
   <div id="list"></div>
 </section>
 
@@ -220,6 +220,7 @@ body.navon.lost .recen{display:flex}
 <section class="sheet" id="s-new">
   <h2>Nouvelle <em>mission</em></h2>
   <form id="fNew" autocomplete="off">
+    <div class="seg" id="forWho"><button type="button" data-w="p" class="on">Pour mon partenaire</button><button type="button" data-w="me">Pour moi</button></div>
     <div class="card">
       <label class="f" for="nT">Objectif</label>
       <input type="text" id="nT" maxlength="60" placeholder="ex. Récupérer mon pressing" required>
@@ -278,7 +279,7 @@ body.navon.lost .recen{display:flex}
     <h3>MODE D'EMPLOI</h3>
     <p style="margin:0;font-size:14px;color:var(--dim)">1. Créez une mission, puis partagez le lien (SMS, WhatsApp…).<br>2. Votre partenaire l'ouvre : « Nouvelle quête » s'affiche sur sa carte.<br>3. Mission accomplie ? Il renvoie le lien de confirmation et vous êtes prévenu(e).<br><br>Sur iPhone : Safari → Partager → « Sur l'écran d'accueil » pour l'installer comme une app.</p>
   </div>
-  <p class="hint" style="text-align:center">Version 7</p>
+  <p class="hint" style="text-align:center">Version 8</p>
   <button class="btn wide" id="meReset" style="color:#ff8a8a">Tout effacer</button>
 </section>
 
@@ -414,10 +415,10 @@ function showQuest(m,fresh){
   const c=CAT[m.c]||CATS[0];
   $('#qpL').textContent=m.mine?'Mission envoyée':m.s==='done'?'Mission accomplie':m.s==='new'?'Nouvelle quête':'Quête en cours';
   $('#qpL').style.background=m.s==='done'?'var(--ok)':'';
-  setAv($('#qpAv'),m.mine?(m.to||'?'):m.f,m.mine?'':m.fp);
+  setAv($('#qpAv'),m.self?me.name:m.mine?(m.to||'?'):m.f,m.self?me.pic:m.mine?'':m.fp);
   $('#qpT').textContent=m.t;
-  const who=m.mine?'Votre partenaire':m.f||'Votre partenaire';
-  $('#qpR').innerHTML=`<b>+❤</b> ${m.r?esc(m.r):esc(m.mine?'Vous apprécierez':who+' appréciera')}`+(m.x?` · <span style="color:var(--dim)">avant ${esc(fmtDue(m.x))}</span>`:'');
+  const who=m.self?'Vous':m.mine?'Votre partenaire':m.f||'Votre partenaire';
+  $('#qpR').innerHTML=`<b>+❤</b> ${m.r?esc(m.r):esc(m.self?'Respect +10':m.mine?'Vous apprécierez':who+' appréciera')}`+(m.x?` · <span style="color:var(--dim)">avant ${esc(fmtDue(m.x))}</span>`:'');
   $('#qpD').textContent=m.d||'';
   $('#qpP').innerHTML=m.la!=null?`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg> ${esc(m.p||'Lieu épinglé')} ${dist(m)?'· '+esc(dist(m)):''}`:`${c[2].replace('<svg','<svg width="14" height="14"')} ${esc(c[1])}`;
   const A=$('#qpA');A.innerHTML='';
@@ -449,10 +450,10 @@ function pass(m){
   $('#psA').innerHTML='';
   const b1=document.createElement('button');b1.className='btn pink';b1.textContent=`Prévenir ${m.f||'mon partenaire'}`;b1.onclick=()=>share(url,`Mission accomplie : ${m.t} ✅`);
   const b2=document.createElement('button');b2.className='btn';b2.textContent='Continuer';b2.onclick=()=>$('#passed').classList.remove('on');
-  $('#psA').append(b1,b2);$('#passed').classList.add('on');
+  if(m.self)$('#psA').append(b2);else $('#psA').append(b1,b2);$('#passed').classList.add('on');
 }
 function fail(m){
-  sfx('fail');$('#psT').className='big fail';$('#psT').textContent='Mission échouée';$('#psS').textContent=`${m.f||'Votre partenaire'} risque de s'en souvenir.`;
+  sfx('fail');$('#psT').className='big fail';$('#psT').textContent='Mission échouée';$('#psS').textContent=m.self?'Personne ne le saura… sauf vous.':`${m.f||'Votre partenaire'} risque de s'en souvenir.`;
   $('#psA').innerHTML='';const b=document.createElement('button');b.className='btn';b.textContent='Continuer';b.onclick=()=>$('#passed').classList.remove('on');$('#psA').append(b);
   $('#passed').classList.add('on');
 }
@@ -472,7 +473,7 @@ function render(){
   const L2=ms.filter(m=>seg==='in'?!m.mine:m.mine).sort((a,b)=>order[a.s]-order[b.s]||b.at-a.at);
   $('#list').innerHTML=L2.length?L2.map(m=>{const c=CAT[m.c]||CATS[0];
     const st=m.s==='done'?'<span class="tag ok">Accomplie</span>':m.s==='refused'?'<span class="tag g">Refusée</span>':m.mine?'<span class="tag g">En attente</span>':m.s==='new'?'<span class="tag">Nouvelle</span>':'<span class="tag">En cours</span>';
-    return `<button class="q ${m.s==='done'?'done':''}" data-id="${esc(m.id)}"><div class="ic">${c[2]}</div><div style="flex:1"><h4>${esc(m.t)}</h4><p>${st}${esc(m.mine?(m.doneBy?'par '+m.doneBy:''):'de '+(m.f||'?'))}${m.x?' · avant '+esc(fmtDue(m.x)):''}</p>${m.d?`<p>${esc(m.d)}</p>`:''}</div></button>`}).join('')
+    return `<button class="q ${m.s==='done'?'done':''}" data-id="${esc(m.id)}"><div class="ic">${c[2]}</div><div style="flex:1"><h4>${esc(m.t)}</h4><p>${st}${esc(m.mine?(m.doneBy?'par '+m.doneBy:''):(m.self?'perso':'de '+(m.f||'?')))}${m.x?' · avant '+esc(fmtDue(m.x)):''}</p>${m.d?`<p>${esc(m.d)}</p>`:''}</div></button>`}).join('')
     :`<div class="empty"><div class="big">${seg==='in'?'Aucune quête':'Rien d’envoyé'}</div>${seg==='in'?'Quand votre partenaire vous enverra une mission, elle apparaîtra ici et sur la carte.':'Créez une mission et envoyez le lien à votre partenaire.'}</div>`;
   drawPins();
 }
@@ -504,11 +505,16 @@ let lastUrl='',lastText='';
 $('#fNew').onsubmit=e=>{e.preventDefault();
   const t=$('#nT').value.trim();if(!t)return;
   const m={id:uid(),t,d:$('#nD').value.trim(),c:cat,la:pick?+pick[0].toFixed(5):null,lo:pick?+pick[1].toFixed(5):null,p:pickLabel,r:$('#nR').value.trim(),x:$('#nX').value,mine:true,s:'active',at:Date.now()};
+  if(forMe){Object.assign(m,{mine:false,self:true,f:me.name||'Moi'});ms.unshift(m);persist();resetNew();seg='in';sfx('new');toast('Mission ajoutée à votre carte');go('map');setTimeout(()=>showQuest(m),350);return}
   ms.unshift(m);persist();lastUrl=mLink(m);lastText=`🎯 Nouvelle mission : ${t}`;
   $('#sentLink').textContent=lastUrl;$('#fNew').hidden=true;$('#sent').hidden=false;
 };
 $('#sentShare').onclick=()=>share(lastUrl,lastText);
 $('#sentCopy').onclick=()=>copy(lastText+'\n'+lastUrl);
+let forMe=false;
+const setWho=w=>{forMe=w==='me';document.querySelectorAll('#forWho button').forEach(b=>b.classList.toggle('on',b.dataset.w===w));$('#fNew button[type=submit]').textContent=forMe?'Ajouter à ma carte':'Lancer la mission'};
+$('#forWho').onclick=e=>{const b=e.target.closest('button');if(b)setWho(b.dataset.w)};
+function resetNew(){$('#fNew').reset();pick=null;pickLabel='';if(miniMk){miniMk.remove();miniMk=null}$('#nPl').textContent="Touchez la carte pour poser l'épingle.";cat='errand';markCat()}
 $('#sentAgain').onclick=()=>{$('#fNew').reset();pick=null;pickLabel='';if(miniMk){miniMk.remove();miniMk=null}$('#nPl').textContent="Touchez la carte pour poser l'épingle.";cat='errand';markCat();$('#fNew').hidden=false;$('#sent').hidden=true};
 
 /* ---------- profile ---------- */
