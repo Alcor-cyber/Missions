@@ -214,6 +214,42 @@ body.navon.lost .recen{display:flex}
 .scn[hidden]{display:none}
 .scn .ar{width:54px;height:54px;flex:none;border-radius:14px;background:var(--pink);color:#14152b;display:grid;place-items:center}.scn .ar svg{width:34px;height:34px}
 .scn b{font:18px Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase}.scn p{margin:2px 0 0;font-size:14px;color:var(--dim)}
+
+/* planque */
+#s-home{background:radial-gradient(120% 80% at 50% 0%,#2c2f6b 0%,#14152b 60%) ,#14152b}
+.house{position:relative;margin:26px 0 0;padding:0 4px}
+.roof{height:70px;margin:0 -4px;background:linear-gradient(#ff4fa3,#c23a86);clip-path:polygon(50% 0,100% 100%,0 100%);position:relative;filter:drop-shadow(0 6px 10px #0008)}
+.roof::after{content:"";position:absolute;left:50%;top:34px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#ffe28a;box-shadow:0 0 18px #ffe28a}
+.hgrid{display:grid;grid-template-columns:58px repeat(3,minmax(0,1fr));gap:6px;padding:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-top:0;border-radius:0 0 18px 18px}
+.stair{grid-column:1;grid-row:1/4;border-radius:14px;background:rgba(10,11,28,.55);border:1px solid rgba(255,255,255,.1);position:relative;overflow:hidden;cursor:default}
+.stair svg{position:absolute;inset:8px 6px;width:calc(100% - 12px);height:calc(100% - 16px)}
+.stair span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(180deg);writing-mode:vertical-rl;font-size:10px;color:#14152b;background:#ffe28a;padding:6px 2px;border-radius:6px;font-weight:800;letter-spacing:.12em}
+.room{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 4px;border-radius:14px;
+  background:linear-gradient(rgba(255,226,138,.16),rgba(255,226,138,.04));border:1px solid rgba(255,226,138,.25);color:var(--ink);font-weight:800;font-size:13px;text-align:center;line-height:1.15;transition:transform .2s var(--ease),background .2s}
+.room svg{width:26px;height:26px;color:#ffe28a}
+.room:active{transform:scale(.95)}
+.room.on{background:var(--pink);border-color:var(--pink);color:#14152b}.room.on svg{color:#14152b}
+.room .lv{position:absolute;top:5px;left:6px;font-size:9px;letter-spacing:.06em;color:var(--dim);font-weight:800}
+.room.on .lv{color:#14152b}
+.room .n{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--pink);color:#14152b;font-size:12px;display:grid;place-items:center;border:2px solid #14152b}
+.room.on .n{background:#14152b;color:var(--pink);border-color:var(--pink)}
+.r1{min-height:104px}.r2{min-height:78px}.r3{min-height:112px}
+.ground{height:16px;margin:0 -14px;background:linear-gradient(#3ddc84,#1f7a4a);border-radius:0 0 8px 8px;opacity:.85}
+.rpan{margin-top:16px}
+.rpan h3.big{font-size:26px;color:var(--ink);letter-spacing:.02em;font-family:Anton,Impact,sans-serif;font-weight:400;margin-bottom:2px}
+.hpin{width:56px;height:56px;border-radius:18px;background:linear-gradient(#ff4fa3,#c23a86);border:3px solid #ffe28a;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 6px rgba(255,226,138,.25),0 6px 16px #0008;position:relative}
+.hpin svg{width:30px;height:30px}
+.hpin .n{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#ffe28a;color:#14152b;font:800 12px Inter;display:grid;place-items:center}
+.hpin .t{position:absolute;top:60px;left:50%;transform:translateX(-50%);font:14px Anton,Impact,sans-serif;letter-spacing:.05em;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap}
+.homefab{position:fixed;z-index:530;left:50%;top:calc(var(--st) + 70px);transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:12px 20px;border-radius:24px;background:var(--pink);color:#14152b;font:17px Anton,Impact,sans-serif;letter-spacing:.05em;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 24px rgba(255,79,163,.5);animation:in .4s var(--ease)}
+.homefab svg{width:20px;height:20px}
+body.athome .homefab{display:flex}
+body:has(.sheet.on) .homefab,body.navon .homefab,body.prevon .homefab{display:none}
+.rooms{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rooms button{padding:8px 12px;border-radius:12px;background:rgba(10,11,28,.45);border:1px solid rgba(255,255,255,.1);font-size:13px;font-weight:700;color:var(--dim)}
+.rooms button.on{background:var(--pink);color:#14152b;border-color:var(--pink)}
+.chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:8px 12px;border-radius:12px;background:rgba(255,226,138,.14);border:1px solid rgba(255,226,138,.3);font-weight:800;font-size:14px}
+.chip svg{width:18px;height:18px;color:#ffe28a}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(min-width:700px){.sheet>*{max-width:620px;margin-left:auto;margin-right:auto}}
 </style>
@@ -256,6 +292,8 @@ body.navon.lost .recen{display:flex}
       <div class="results" id="nRes"></div>
       <div class="minimap" id="mini"></div>
       <p class="hint" id="nPl">Touchez la carte pour poser l'épingle.</p>
+      <button type="button" class="chip" id="nHome" hidden></button>
+      <div id="nRoomW" hidden><label class="f">Pièce</label><div class="rooms" id="nRooms"></div></div>
     </div>
     <div class="card">
       <label class="f" for="nR">Récompense</label>
@@ -275,6 +313,12 @@ body.navon.lost .recen{display:flex}
 </section>
 
 <!-- Profile -->
+<section class="sheet" id="s-home">
+  <div class="shd"><button class="back" id="homeOut" aria-label="Sortir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>La <em>planque</em></h2></div>
+  <p class="hint" id="homeAddr" style="margin-top:-8px"></p>
+  <div class="house"><div class="roof"></div><div class="hgrid" id="hgrid"></div><div class="ground"></div></div>
+  <div class="rpan card" id="rpan"></div>
+</section>
 <section class="sheet" id="s-voice">
   <div class="shd"><button class="back" id="backVoice" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Ma <em>voix</em></h2></div>
   <div class="card"><p style="margin:0;font-size:14px;color:var(--dim)">Touchez ● pour enregistrer chaque phrase, puis touchez à nouveau pour arrêter. Parlez près du micro, dans un endroit calme. Les phrases manquantes seront dites par la voix de synthèse.</p>
@@ -301,6 +345,14 @@ body.navon.lost .recen{display:flex}
     <div class="row"><label class="btn sm" style="flex:1">Choisir une photo<input type="file" id="mePic" accept="image/*" hidden></label><button class="btn sm" id="meNoPic">Retirer</button></div>
   </div>
   <div class="card">
+    <h3>MA PLANQUE</h3>
+    <p style="margin:0 0 8px;font-weight:700" id="hLbl"></p>
+    <div class="row"><input type="search" id="hQ" placeholder="Adresse de la maison"><button type="button" class="btn sm" id="hQb">OK</button></div>
+    <div class="results" id="hRes"></div>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn sm" style="flex:1" id="hHere">Ma position actuelle</button><button type="button" class="btn sm" id="hDel">Retirer</button></div>
+    <p class="hint">Sur place, vous pourrez entrer dans la planque. L'adresse reste sur ce téléphone.</p>
+  </div>
+  <div class="card">
     <h3>VOIX DU GPS</h3>
     <div class="row"><select id="vSel" style="flex:1;min-height:44px;background:rgba(10,11,28,.55);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:0 10px;font-size:16px"></select><button class="btn sm" type="button" id="vTest">Écouter</button></div>
     <div class="scn scnBox" hidden><div class="ar scnI"></div><div style="flex:1"><b class="scnT"></b><p class="scnX"></p></div></div>
@@ -320,7 +372,7 @@ body.navon.lost .recen{display:flex}
     <h3>MODE D'EMPLOI</h3>
     <p style="margin:0;font-size:14px;color:var(--dim)">1. Créez une mission, puis partagez le lien (SMS, WhatsApp…).<br>2. Votre partenaire l'ouvre : « Nouvelle quête » s'affiche sur sa carte.<br>3. Mission accomplie ? Il renvoie le lien de confirmation et vous êtes prévenu(e).<br><br>Sur iPhone : Safari → Partager → « Sur l'écran d'accueil » pour l'installer comme une app.</p>
   </div>
-  <p class="hint" style="text-align:center">Version 19</p>
+  <p class="hint" style="text-align:center">Version 20</p>
   <button class="btn wide" id="meReset" style="color:#ff8a8a">Tout effacer</button>
 </section>
 
@@ -337,6 +389,7 @@ body.navon.lost .recen{display:flex}
 
 <div class="passed" id="passed"><div><div class="big" id="psT">Mission réussie</div><div class="sub" id="psS"></div><div id="psA" style="display:grid;gap:8px;max-width:340px;margin:0 auto"></div></div></div>
 <div class="toast" id="toast"></div>
+<button class="homefab" id="homeFab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8M5 9v12h14V9M10 21v-6h4v6"/></svg>Entrer dans la planque</button>
 <div class="nhud" id="nHud"><div class="ar" id="nAr"></div><div style="flex:1"><div class="dd" id="nDd"></div><div class="tx" id="nTx"></div><div class="th" id="nTh"></div></div></div>
 <button class="recen" id="nRe"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 21l8-4 8 4z"/></svg>Recentrer</button>
 <div class="nbot" id="nBot"><div class="eta"><b id="nEta"></b><span id="nRem"></span></div><button class="rb" id="nVo" aria-label="Voix"></button><button class="rb stop" id="nStop">Arrêter</button></div>
@@ -416,15 +469,16 @@ async function tryPass(m){
   pass(m)}
 function circle(la,lo,r){const pts=[];for(let i=0;i<=64;i++){const a=i/64*2*Math.PI;pts.push([lo+r/(111.32*Math.cos(la*Math.PI/180))*Math.sin(a),la+r/110.54*Math.cos(a)])}return pts}
 function drawZones(){if(!map.isStyleLoaded())return;
-  const fc={type:'FeatureCollection',features:ms.filter(m=>m.la!=null&&!m.mine&&(m.s==='active'||m.s==='new')).map(m=>({type:'Feature',geometry:{type:'Polygon',coordinates:[circle(m.la,m.lo,ZONE)]}}))};
+  const fc={type:'FeatureCollection',features:ms.filter(m=>m.la!=null&&!m.mine&&(m.s==='active'||m.s==='new')&&!(m.rm&&typeof home!=='undefined'&&nearHome(m))).map(m=>({type:'Feature',geometry:{type:'Polygon',coordinates:[circle(m.la,m.lo,ZONE)]}}))};
+  if(typeof home!=='undefined'&&home)fc.features.push({type:'Feature',geometry:{type:'Polygon',coordinates:[circle(home.la,home.lo,HOMEZ)]}});
   if(!map.getSource('zones')){map.addSource('zones',{type:'geojson',data:fc});
     map.addLayer({id:'zone-fill',type:'fill',source:'zones',paint:{'fill-color':'#ff4fa3','fill-opacity':.12}},'place');
     map.addLayer({id:'zone-line',type:'line',source:'zones',paint:{'line-color':'#ff4fa3','line-width':2.5,'line-dasharray':[2,1.5],'line-opacity':.9}},'place')}
   else map.getSource('zones').setData(fc)}
 map.on('load',drawZones);
-function drawPins(){styleMe();drawZones();
+function drawPins(){styleMe();drawZones();if(typeof homePin==='function'&&typeof home!=='undefined'){homePin();checkHome()}if(tab==='home'&&typeof homeUI==='function')homeUI();
   pins.forEach(p=>p.remove());
-  pins=ms.filter(m=>m.la!=null&&m.s!=='refused'&&!(m.s==='done'&&m.mine)).map(m=>mk(pinHtml(m),[m.la,m.lo],()=>showQuest(m)).addTo(map));
+  pins=ms.filter(m=>m.la!=null&&m.s!=='refused'&&!(m.s==='done'&&m.mine)&&!(m.rm&&typeof home!=='undefined'&&nearHome(m))).map(m=>mk(pinHtml(m),[m.la,m.lo],()=>showQuest(m)).addTo(map));
 }
 function locate(fly){
   if(!navigator.geolocation)return;
@@ -452,7 +506,7 @@ const fmtDue=x=>{if(!x)return'';const d=new Date(x);return isNaN(d)?'':d.toLocal
 /* ---------- tabs ---------- */
 let tab='map';
 const TABS=['map','list','list','map'];
-function go(t){tab=t;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t||(t==='new'&&b.dataset.t==='list')));$('#ind').style.opacity=(t==='me'||t==='voice')?0:1;$('#ind').style.transform=`translateX(${TABS.indexOf(t)*100}%)`;
+function go(t){tab=t;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t||(t==='new'&&b.dataset.t==='list')));$('#ind').style.opacity=(t==='me'||t==='voice'||t==='home')?0:1;$('#ind').style.transform=`translateX(${TABS.indexOf(t)*100}%)`;
   document.querySelectorAll('.sheet').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));
   if(t==='new')setTimeout(()=>mini.resize(),50);
   if(t==='map')setTimeout(()=>map.resize(),50);
@@ -475,7 +529,7 @@ function showQuest(m,fresh){
   const who=m.self?'Vous':m.mine?'Votre partenaire':m.f||'Votre partenaire';
   $('#qpR').innerHTML=`<b>+❤</b> ${m.r?esc(m.r):esc(m.self?'Respect +10':m.mine?'Vous apprécierez':who+' appréciera')}`+(m.x?` · <span style="color:var(--dim)">avant ${esc(fmtDue(m.x))}</span>`:'');
   $('#qpD').textContent=m.d||'';
-  $('#qpP').innerHTML=m.la!=null?`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg> ${esc(m.p||'Lieu épinglé')} ${dist(m)?'· '+esc(dist(m)):''}`:`${c[2].replace('<svg','<svg width="14" height="14"')} ${esc(c[1])}`;
+  $('#qpP').innerHTML=m.rm&&typeof RM!=='undefined'&&RM[m.rm]?`${HOUSE.replace('<svg','<svg width="14" height="14"')} Planque · ${esc(RM[m.rm][1])}`:m.la!=null?`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg> ${esc(m.p||'Lieu épinglé')} ${dist(m)?'· '+esc(dist(m)):''}`:`${c[2].replace('<svg','<svg width="14" height="14"')} ${esc(c[1])}`;
   const A=$('#qpA');A.innerHTML='';
   const add=(t,cls,fn)=>{const b=document.createElement('button');b.className='btn sm '+cls;b.textContent=t;b.onclick=fn;A.appendChild(b)};
   if(m.mine){
@@ -546,7 +600,7 @@ const markCat=()=>document.querySelectorAll('#cats button').forEach(b=>b.classLi
 $('#cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;markCat()}};
 const mini=mkMap('mini',13,false);
 let miniMk=null;
-function setPick(ll,label){pick=ll;pickLabel=label||'';
+function setPick(ll,label){pick=ll;pickLabel=label||'';if(label!=='La planque'&&typeof pickRoom!=='undefined'){pickRoom='';$('#nRoomW').hidden=true}
   if(miniMk)miniMk.remove();miniMk=mk(`<div class="pin sent"><div class="b">${CAT[cat][2]}</div></div>`,ll).addTo(mini);
   $('#nPl').textContent=label?label:`Épingle posée (${ll[0].toFixed(4)}, ${ll[1].toFixed(4)})`;
 }
@@ -560,11 +614,11 @@ async function search(){const q=$('#nQ').value.trim();if(!q)return;$('#nRes').in
     $('#nRes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=j[b.dataset.i];const ll=[+x.lat,+x.lon];setPick(ll,x.display_name.split(',').slice(0,2).join(','));mini.jumpTo({center:[ll[1],ll[0]],zoom:16});$('#nRes').innerHTML=''}
   }catch(e){$('#nRes').innerHTML='<p class="hint">Recherche indisponible. Touchez la carte.</p>'}}
 $('#nQb').onclick=search;$('#nQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}};
-const mLink=m=>`${base()}#m=${enc({i:m.id,t:m.t,d:m.d||undefined,c:m.c,la:m.la??undefined,lo:m.lo??undefined,p:m.p||undefined,r:m.r||undefined,x:m.x||undefined,f:me.name||undefined})}`;
+const mLink=m=>`${base()}#m=${enc({i:m.id,t:m.t,d:m.d||undefined,c:m.c,la:m.la??undefined,lo:m.lo??undefined,p:m.p||undefined,r:m.r||undefined,x:m.x||undefined,rm:m.rm||undefined,f:me.name||undefined})}`;
 let lastUrl='',lastText='';
 $('#fNew').onsubmit=e=>{e.preventDefault();
   const t=$('#nT').value.trim();if(!t)return;
-  const m={id:uid(),t,d:$('#nD').value.trim(),c:cat,la:pick?+pick[0].toFixed(5):null,lo:pick?+pick[1].toFixed(5):null,p:pickLabel,r:$('#nR').value.trim(),x:$('#nX').value,mine:true,s:'active',at:Date.now()};
+  const m={id:uid(),t,d:$('#nD').value.trim(),c:cat,la:pick?+pick[0].toFixed(5):null,lo:pick?+pick[1].toFixed(5):null,p:pickLabel,r:$('#nR').value.trim(),x:$('#nX').value,rm:pickRoom||undefined,mine:true,s:'active',at:Date.now()};
   if(forMe){Object.assign(m,{mine:false,self:true,f:me.name||'Moi'});ms.unshift(m);persist();resetNew();seg='in';sfx('new');toast('Mission ajoutée à votre carte');go('map');setTimeout(()=>showQuest(m),350);return}
   ms.unshift(m);persist();lastUrl=mLink(m);lastText=`🎯 Nouvelle mission : ${t}`;
   $('#sentLink').textContent=lastUrl;$('#fNew').hidden=true;$('#sent').hidden=false;
@@ -574,7 +628,7 @@ $('#sentCopy').onclick=()=>copy(lastText+'\n'+lastUrl);
 let forMe=false;
 const setWho=w=>{forMe=w==='me';document.querySelectorAll('#forWho button').forEach(b=>b.classList.toggle('on',b.dataset.w===w));$('#fNew button[type=submit]').textContent=forMe?'Ajouter à ma carte':'Lancer la mission'};
 $('#forWho').onclick=e=>{const b=e.target.closest('button');if(b)setWho(b.dataset.w)};
-function resetNew(){$('#fNew').reset();pick=null;pickLabel='';if(miniMk){miniMk.remove();miniMk=null}$('#nPl').textContent="Touchez la carte pour poser l'épingle.";cat='errand';markCat()}
+function resetNew(){$('#fNew').reset();pick=null;pickLabel='';pickRoom='';$('#nRoomW').hidden=true;if(miniMk){miniMk.remove();miniMk=null}$('#nPl').textContent="Touchez la carte pour poser l'épingle.";cat='errand';markCat()}
 $('#sentAgain').onclick=()=>{$('#fNew').reset();pick=null;pickLabel='';if(miniMk){miniMk.remove();miniMk=null}$('#nPl').textContent="Touchez la carte pour poser l'épingle.";cat='errand';markCat();$('#fNew').hidden=false;$('#sent').hidden=true};
 
 /* ---------- profile ---------- */
@@ -594,7 +648,7 @@ function handleHash(){
   const [k,v]=[h.slice(0,h.indexOf('=')),h.slice(h.indexOf('=')+1)];
   try{
     if(k==='m'){const o=dec(v);let m=ms.find(x=>x.id===o.i);
-      if(!m){m={id:o.i,t:String(o.t||'Mission').slice(0,60),d:String(o.d||'').slice(0,240),c:CAT[o.c]?o.c:'errand',la:typeof o.la==='number'?o.la:null,lo:typeof o.lo==='number'?o.lo:null,p:String(o.p||'').slice(0,120),r:String(o.r||'').slice(0,60),x:String(o.x||''),f:String(o.f||'').slice(0,24),mine:false,s:'new',at:Date.now()};ms.unshift(m);persist()}
+      if(!m){m={id:o.i,t:String(o.t||'Mission').slice(0,60),d:String(o.d||'').slice(0,240),c:CAT[o.c]?o.c:'errand',la:typeof o.la==='number'?o.la:null,lo:typeof o.lo==='number'?o.lo:null,p:String(o.p||'').slice(0,120),r:String(o.r||'').slice(0,60),x:String(o.x||''),f:String(o.f||'').slice(0,24),rm:(typeof RM!=='undefined'&&RM[o.rm])?o.rm:undefined,mine:false,s:'new',at:Date.now()};ms.unshift(m);persist()}
       setTimeout(()=>showQuest(m,m.s==='new'),400);
     }else if(k==='ok'){const o=dec(v);const m=ms.find(x=>x.id===o.i&&x.mine);
       if(m&&m.s!=='done'){m.s='done';m.doneBy=String(o.n||'').slice(0,24);persist();sfx('pass');toast(`${m.doneBy||'Votre partenaire'} a accompli : ${m.t}`)}
@@ -830,6 +884,79 @@ voiceUI();
 $('#vSel').onchange=e=>{save('mi.vname',e.target.value);if(e.target.value==='__mine__'&&!Object.keys(VDB.blobs).length){go('voice');clipUI()}else say(['dans200','droite'],'Dans 200 mètres, tournez à droite.',true)};
 $('#vTest').onclick=()=>{voiceUI();scenario()};
 badgeUI();
+const HOUSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8M5 9v12h14V9M10 21v-6h4v6"/></svg>';
+/* ---------- planque ---------- */
+const S2=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+const ROOMS=[
+ ['couloir','Couloir','Étage 1',S2('<path d="M4 20V4h16v16M9 20v-8h6v8M4 12h5M15 12h5"/>'),1,2],
+ ['sdb','Salle de bain','Étage 1 · à droite',S2('<path d="M3 12h18v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM6 12V5a2 2 0 0 1 4 0M7 20l-1 2M17 20l1 2"/>'),1,3],
+ ['amis','Chambre d’amis','Étage 1 · au fond',S2('<path d="M3 18V8M3 13h18v5M21 18v-3a3 3 0 0 0-3-3H10v1M6.5 11.5a1.5 1.5 0 1 0 0-.01M17 4l.6 1.4L19 6l-1.4.6L17 8l-.6-1.4L15 6l1.4-.6z"/>'),1,4],
+ ['chambre','Chambre','Demi-étage',S2('<path d="M3 18V8M3 13h18v5M21 18v-3a3 3 0 0 0-3-3H10v1M6.5 11.5a1.5 1.5 0 1 0 0-.01"/>'),2,'2/5'],
+ ['entree','Entrée','Rez-de-chaussée',S2('<path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18M15 12h.01"/>'),3,2],
+ ['cuisine','Cuisine','Rez-de-chaussée',S2('<path d="M4 10h16v3a8 8 0 0 1-16 0zM8 3v3M12 2v4M16 3v3M2 10h2M20 10h2"/>'),3,3],
+ ['salon','Salon','Rez-de-chaussée',S2('<path d="M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2zM5 18v2M19 18v2"/>'),3,4]];
+const RM=Object.fromEntries(ROOMS.map(r=>[r[0],r]));
+const HOMEZ=0.06; // km : rayon de la planque
+let home=load('mi.home',null),homeMk=null,inHome=false,room='salon';
+const atHome=()=>!!(home&&pos&&km(pos,[home.la,home.lo])<=HOMEZ);
+const roomMs=r=>ms.filter(m=>m.rm&&(!r||m.rm===r)&&!m.mine&&(m.s==='new'||m.s==='active'));
+const nearHome=m=>home&&m.la!=null&&km([m.la,m.lo],[home.la,home.lo])<.3;
+function homePin(){if(homeMk){homeMk.remove();homeMk=null}if(!home)return;
+  const n=roomMs().length;const el=document.createElement('div');el.innerHTML=`<div class="hpin">${HOUSE}${n?`<span class="n">${n}</span>`:''}<span class="t">Planque</span></div>`;
+  const node=el.firstElementChild;node.addEventListener('click',e=>{e.stopPropagation();showHome()});
+  homeMk=new ML.Marker({element:node,anchor:'top-left',offset:[-28,-28]}).setLngLat([home.lo,home.la]).addTo(map)}
+function checkHome(){const a=atHome();document.body.classList.toggle('athome',a);
+  if(a&&!inHome){inHome=true;sfx('new');toast('Vous êtes à la planque')}else if(!a)inHome=false}
+function showHome(){closeQuest();cur={home:1};if(tab!=='map')go('map');
+  $('#qpL').textContent='Planque';$('#qpL').style.background='#ffe28a';setAv($('#qpAv'),me.name,me.pic);$('#qpT').textContent='La planque';
+  const n=roomMs().length;$('#qpR').innerHTML=n?`<b>${n}</b> mission${n>1?'s':''} à la maison`:'Aucune mission à la maison';
+  $('#qpD').textContent='';$('#qpP').textContent=home.label||'Maison';
+  const A=$('#qpA');A.innerHTML='';A.style.display='';const d=pos?km(pos,[home.la,home.lo]):null,ok=atHome();
+  const add=(t,c,f)=>{const b=document.createElement('button');b.className='btn sm '+c;b.textContent=t;b.onclick=f;A.appendChild(b)};
+  add(ok?'Entrer':d!=null?'Hors zone · '+fmtD(d*1000):'Entrer',ok?'pink':'',()=>enterHome());
+  add('GPS','',()=>openNav({t:'La planque',la:home.la,lo:home.lo,p:home.label,mine:true}));
+  A.style.gridTemplateColumns='1fr 1fr';$('#qp').classList.add('on');map.flyTo({center:[home.lo,home.la],zoom:Math.max(map.getZoom(),16),offset:[0,-90],duration:800})}
+async function enterHome(){let p=null;try{p=await getFix(true)}catch(e){}
+  if(p){pos=p;if(meMk)meMk.setLngLat([p[1],p[0]])}
+  if(!atHome()){sfx('fail');toast(pos?`Hors zone : la planque est à ${fmtD(km(pos,[home.la,home.lo])*1000)}.`:'Position indisponible');return}
+  closeQuest();go('home');sfx('pass');homeUI()}
+$('#homeFab').onclick=enterHome;
+$('#homeOut').onclick=()=>go('map');
+const SPIRAL='<svg viewBox="0 0 40 300" preserveAspectRatio="none"><g fill="none" stroke="#ffe28a" stroke-width="2.4" stroke-linecap="round" opacity=".85">'+Array.from({length:9},(_,i)=>`<path d="M6 ${16+i*32} C 34 ${16+i*32}, 34 ${32+i*32}, 6 ${32+i*32}"/><path d="M34 ${32+i*32} C 6 ${32+i*32}, 6 ${48+i*32}, 34 ${48+i*32}" opacity=".45"/>`).join('')+'</g><line x1="20" y1="8" x2="20" y2="292" stroke="#ffe28a" stroke-width="3" opacity=".6"/></svg>';
+function homeUI(){if(!home)return;$('#homeAddr').textContent=home.label||'';
+  $('#hgrid').innerHTML=`<div class="stair">${SPIRAL}<span>COLIMAÇON</span></div>`+ROOMS.map(([id,name,lv,ic,row,col])=>{const n=roomMs(id).length;
+    return `<button class="room r${row} ${id===room?'on':''}" data-r="${id}" style="grid-row:${row};grid-column:${col}"><span class="lv">${row===1?'É1':row===2?'½':'RDC'}</span>${ic}${esc(name)}${n?`<span class="n">${n}</span>`:''}</button>`}).join('');
+  roomPanel()}
+$('#hgrid').onclick=e=>{const b=e.target.closest('.room');if(!b)return;room=b.dataset.r;homeUI()};
+function roomPanel(){const r=RM[room],L=roomMs(room);
+  const extra=room==='entree'?'<button class="btn wide sm" id="rpOut" style="margin-top:8px">Sortir de la planque</button>':room==='chambre'?'<p class="hint">Sur le palier du colimaçon.</p>':room==='sdb'?'<p class="hint">À droite du couloir.</p>':room==='amis'?'<p class="hint">Au fond du couloir.</p>':'';
+  $('#rpan').innerHTML=`<h3 class="big">${esc(r[1])}</h3><p class="hint" style="margin:0 0 10px">${esc(r[2])}</p>`+
+   (L.length?L.map(m=>{const c=CAT[m.c]||CATS[0];return `<button class="q" data-id="${esc(m.id)}"><div class="ic">${c[2]}</div><div style="flex:1"><h4>${esc(m.t)}</h4><p>${m.s==='new'?'<span class="tag">Nouvelle</span>':'<span class="tag">En cours</span>'}${esc(m.self?'perso':'de '+(m.f||'?'))}</p></div></button>`}).join(''):'<p class="hint">Aucune mission dans cette pièce.</p>')+
+   `<button class="btn pink wide" id="rpNew" style="margin-top:10px">+ Mission dans : ${esc(r[1])}</button>`+extra;
+  $('#rpNew').onclick=()=>{go('new');resetNew();setHomePick(room)};
+  const o=$('#rpOut');if(o)o.onclick=()=>go('map');}
+$('#rpan').addEventListener('click',e=>{const b=e.target.closest('.q');if(!b)return;const m=ms.find(x=>x.id===b.dataset.id);if(m)showQuest(m)});
+/* form : planque + pièce */
+let pickRoom='';
+function setHomePick(r){if(!home)return;setPick([home.la,home.lo],'La planque');mini.jumpTo({center:[home.lo,home.la],zoom:16});pickRoom=r||pickRoom||'salon';
+  $('#nRoomW').hidden=false;$('#nRooms').innerHTML=ROOMS.map(([id,n])=>`<button type="button" data-r="${id}" class="${id===pickRoom?'on':''}">${esc(n)}</button>`).join('');
+  if(cat==='errand'){cat='home';markCat()}}
+$('#nRooms').onclick=e=>{const b=e.target.closest('button');if(b)setHomePick(b.dataset.r)};
+$('#nHome').onclick=()=>setHomePick('');
+function homeChip(){const b=$('#nHome');b.hidden=!home;b.innerHTML=HOUSE+'Mission à la planque'}
+/* profil : adresse */
+function homeProf(){$('#hLbl').textContent=home?home.label:'Aucune planque définie';$('#hDel').disabled=!home;homeChip();homePin();checkHome()}
+function setHome(la,lo,label){home={la:+(+la).toFixed(6),lo:+(+lo).toFixed(6),label};save('mi.home',home);homeProf();drawPins();toast('Planque enregistrée')}
+async function hSearch(){const q=$('#hQ').value.trim();if(!q)return;$('#hRes').innerHTML='<p class="hint">Recherche…</p>';
+  try{const j=await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=fr&countrycodes=fr&q=${encodeURIComponent(q)}`)).json();
+    $('#hRes').innerHTML=j.length?j.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.display_name)}</button>`).join(''):'<p class="hint">Aucun résultat.</p>';
+    $('#hRes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=j[b.dataset.i];setHome(x.lat,x.lon,x.display_name.split(',').slice(0,3).join(',').trim());$('#hRes').innerHTML='';$('#hQ').value=''}
+  }catch(e){$('#hRes').innerHTML='<p class="hint">Recherche indisponible.</p>'}}
+$('#hQb').onclick=hSearch;$('#hQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();hSearch()}};
+$('#hHere').onclick=async()=>{try{const p=await getFix(true);pos=p;setHome(p[0],p[1],'Ma position')}catch(e){toast('Position indisponible')}};
+$('#hDel').onclick=()=>{home=null;save('mi.home',null);homeProf();drawPins()};
+homeProf();
+
 const opened=!!location.hash;render();handleHash();locate(opened?false:'jump');
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tab==='map'&&!cur&&!NAV.on&&!NAV.prev)locate(true)});
 if(!me.name)setTimeout(()=>{if(!location.hash&&tab==='map'&&!cur)toast('Bienvenue ! Touchez le carré en haut à droite pour choisir votre pseudo.')},800);
