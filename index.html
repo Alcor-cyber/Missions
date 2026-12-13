@@ -220,7 +220,7 @@ body.navon.lost .recen{display:flex}
 .house{position:relative;margin:26px 0 0;padding:0 4px}
 .roof{height:70px;margin:0 -4px;background:linear-gradient(#ff4fa3,#c23a86);clip-path:polygon(50% 0,100% 100%,0 100%);position:relative;filter:drop-shadow(0 6px 10px #0008)}
 .roof::after{content:"";position:absolute;left:50%;top:34px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#ffe28a;box-shadow:0 0 18px #ffe28a}
-.hgrid{display:grid;grid-template-columns:58px repeat(3,minmax(0,1fr));gap:6px;padding:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-top:0;border-radius:0 0 18px 18px}
+.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-top:0;border-radius:0 0 18px 18px}
 .stair{grid-column:1;grid-row:1/4;border-radius:14px;background:rgba(10,11,28,.55);border:1px solid rgba(255,255,255,.1);position:relative;overflow:hidden;cursor:default}
 .stair svg{position:absolute;inset:8px 6px;width:calc(100% - 12px);height:calc(100% - 16px)}
 .stair span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(180deg);writing-mode:vertical-rl;font-size:10px;color:#14152b;background:#ffe28a;padding:6px 2px;border-radius:6px;font-weight:800;letter-spacing:.12em}
@@ -372,7 +372,7 @@ body:has(.sheet.on) .homefab,body.navon .homefab,body.prevon .homefab{display:no
     <h3>MODE D'EMPLOI</h3>
     <p style="margin:0;font-size:14px;color:var(--dim)">1. Créez une mission, puis partagez le lien (SMS, WhatsApp…).<br>2. Votre partenaire l'ouvre : « Nouvelle quête » s'affiche sur sa carte.<br>3. Mission accomplie ? Il renvoie le lien de confirmation et vous êtes prévenu(e).<br><br>Sur iPhone : Safari → Partager → « Sur l'écran d'accueil » pour l'installer comme une app.</p>
   </div>
-  <p class="hint" style="text-align:center">Version 20</p>
+  <p class="hint" style="text-align:center">Version 21</p>
   <button class="btn wide" id="meReset" style="color:#ff8a8a">Tout effacer</button>
 </section>
 
@@ -924,12 +924,12 @@ $('#homeFab').onclick=enterHome;
 $('#homeOut').onclick=()=>go('map');
 const SPIRAL='<svg viewBox="0 0 40 300" preserveAspectRatio="none"><g fill="none" stroke="#ffe28a" stroke-width="2.4" stroke-linecap="round" opacity=".85">'+Array.from({length:9},(_,i)=>`<path d="M6 ${16+i*32} C 34 ${16+i*32}, 34 ${32+i*32}, 6 ${32+i*32}"/><path d="M34 ${32+i*32} C 6 ${32+i*32}, 6 ${48+i*32}, 34 ${48+i*32}" opacity=".45"/>`).join('')+'</g><line x1="20" y1="8" x2="20" y2="292" stroke="#ffe28a" stroke-width="3" opacity=".6"/></svg>';
 function homeUI(){if(!home)return;$('#homeAddr').textContent=home.label||'';
-  $('#hgrid').innerHTML=`<div class="stair">${SPIRAL}<span>COLIMAÇON</span></div>`+ROOMS.map(([id,name,lv,ic,row,col])=>{const n=roomMs(id).length;
-    return `<button class="room r${row} ${id===room?'on':''}" data-r="${id}" style="grid-row:${row};grid-column:${col}"><span class="lv">${row===1?'É1':row===2?'½':'RDC'}</span>${ic}${esc(name)}${n?`<span class="n">${n}</span>`:''}</button>`}).join('');
+  $('#hgrid').innerHTML=ROOMS.map(([id,name,lv,ic,row,col])=>{const n=roomMs(id).length;
+    return `<button class="room r${row} ${id===room?'on':''}" data-r="${id}" style="grid-row:${row};grid-column:${typeof col==='number'?col-1:'1/4'}"><span class="lv">${row===1?'É1':row===2?'½':'RDC'}</span>${ic}${esc(name)}${n?`<span class="n">${n}</span>`:''}</button>`}).join('');
   roomPanel()}
 $('#hgrid').onclick=e=>{const b=e.target.closest('.room');if(!b)return;room=b.dataset.r;homeUI()};
 function roomPanel(){const r=RM[room],L=roomMs(room);
-  const extra=room==='entree'?'<button class="btn wide sm" id="rpOut" style="margin-top:8px">Sortir de la planque</button>':room==='chambre'?'<p class="hint">Sur le palier du colimaçon.</p>':room==='sdb'?'<p class="hint">À droite du couloir.</p>':room==='amis'?'<p class="hint">Au fond du couloir.</p>':'';
+  const extra=room==='entree'?'<button class="btn wide sm" id="rpOut" style="margin-top:8px">Sortir de la planque</button>':room==='chambre'?'<p class="hint">Sur le palier de l’escalier.</p>':room==='sdb'?'<p class="hint">À droite du couloir.</p>':room==='amis'?'<p class="hint">Au fond du couloir.</p>':'';
   $('#rpan').innerHTML=`<h3 class="big">${esc(r[1])}</h3><p class="hint" style="margin:0 0 10px">${esc(r[2])}</p>`+
    (L.length?L.map(m=>{const c=CAT[m.c]||CATS[0];return `<button class="q" data-id="${esc(m.id)}"><div class="ic">${c[2]}</div><div style="flex:1"><h4>${esc(m.t)}</h4><p>${m.s==='new'?'<span class="tag">Nouvelle</span>':'<span class="tag">En cours</span>'}${esc(m.self?'perso':'de '+(m.f||'?'))}</p></div></button>`}).join(''):'<p class="hint">Aucune mission dans cette pièce.</p>')+
    `<button class="btn pink wide" id="rpNew" style="margin-top:10px">+ Mission dans : ${esc(r[1])}</button>`+extra;
